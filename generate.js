@@ -564,6 +564,83 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   </script>
 </body></html>`;
 
+  const MIRROR_PUBLIC_URL = 'https://iq2qq.com';
+  const htmlToCleanText = (html) => decodeEntities(
+    String(html || '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<\/(p|div|h[1-6]|li|blockquote|tr)>/gi, '\n\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+  )
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  const postsWithText = verifiedPosts.map((p) => {
+    const raw = fs.readFileSync(path.join(postsDir, p.file), 'utf-8');
+    const cleanText = htmlToCleanText(sanitizeAndEnhanceHtml(raw));
+    const firstPara = cleanText.split('\n\n').find((line) => line.length > 40) || cleanText;
+    const excerpt = firstPara.slice(0, 220).replace(/\s+/g, ' ').trim() + (firstPara.length > 220 ? '...' : '');
+    return { ...p, cleanText, excerpt };
+  });
+
+  const uncategorizedPosts = postsWithText.filter((p) => !p.section);
+  const llmsLines = [
+    '# The Mirror – Complete Static Archive',
+    '',
+    `> Complete static archive of ${SUBSTACK_BASE} (${postsWithText.length} published posts across ${orderedSections.length} sections). Full corpus available at ${MIRROR_PUBLIC_URL}/llms-full.txt`,
+    '',
+    '## Core Pages',
+    `- [Archive Home](${MIRROR_PUBLIC_URL}/): Full searchable archive index`,
+    `- [Full Corpus Text](${MIRROR_PUBLIC_URL}/llms-full.txt): Complete plain-text archive of all posts`,
+    `- [Original Substack](${SUBSTACK_BASE}): Live publication`,
+    '',
+  ];
+
+  for (const secName of orderedSections) {
+    const secPosts = postsWithText.filter((p) => p.section === secName);
+    if (secPosts.length === 0) continue;
+    llmsLines.push(`## ${secName} (${secPosts.length})`);
+    for (const p of secPosts) {
+      llmsLines.push(`- [${p.title}](${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}) (${p.displayDate}): ${p.excerpt}`);
+    }
+    llmsLines.push('');
+  }
+
+  if (uncategorizedPosts.length > 0) {
+    llmsLines.push(`## General Archive (${uncategorizedPosts.length})`);
+    for (const p of uncategorizedPosts) {
+      llmsLines.push(`- [${p.title}](${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}) (${p.displayDate}): ${p.excerpt}`);
+    }
+    llmsLines.push('');
+  }
+
+  const llmsFullLines = [
+    '# The Mirror – Complete Full-Text Archive',
+    '',
+    `Total Posts: ${postsWithText.length} | Generated: ${new Date().toUTCString()}`,
+    '',
+    '---',
+    '',
+  ];
+
+  for (const p of postsWithText) {
+    llmsFullLines.push(`## ${p.title}`);
+    llmsFullLines.push(`- **Date:** ${p.displayDate}`);
+    if (p.section) llmsFullLines.push(`- **Section:** ${p.section}`);
+    llmsFullLines.push(`- **Mirror URL:** ${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}`);
+    llmsFullLines.push(`- **Original URL:** ${SUBSTACK_BASE}/p/${p.file.replace(/^\d+\./, '').replace(/\.html$/i, '')}`);
+    llmsFullLines.push('');
+    llmsFullLines.push(p.cleanText);
+    llmsFullLines.push('');
+    llmsFullLines.push('---');
+    llmsFullLines.push('');
+  }
+
   fs.writeFileSync(path.join(publicDir, 'index.html'), indexHtml, 'utf-8');
-  console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections.`);
+  fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsLines.join('\n'), 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
+  console.log(`Archive compiled successfully: ${postsWithText.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
+
