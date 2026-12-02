@@ -181,10 +181,11 @@ function sanitizeAndEnhanceHtml(rawHtml) {
     }
   );
 
+  // Safe single-paragraph tweet URL converter (never matches across multiple tags)
   out = out.replace(
-    /<(p|div|figure)[^>]*>\s*(?:<(?:span|em|strong|b|i)[^>]*>\s*)*(?:<a[^>]+href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/"]+\/status\/\d+[^"]*)"[^>]*>[\s\S]*?<\/a>|(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/\s<]+\/status\/\d+[^\s<]*))\s*(?:<\/(?:span|em|strong|b|i)>\s*)*<\/\1>/gi,
-    (_, _tag, hrefUrl, plainUrl) => {
-      const tweetUrl = normalizeTweetUrl(hrefUrl || plainUrl);
+    /<p[^>]*>\s*<a[^>]+href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/"]+\/status\/\d+[^"]*)"[^>]*>[^<]*<\/a>\s*<\/p>/gi,
+    (_, hrefUrl) => {
+      const tweetUrl = normalizeTweetUrl(hrefUrl);
       return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
     }
   );
