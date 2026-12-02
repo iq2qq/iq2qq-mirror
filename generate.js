@@ -25,10 +25,20 @@ function escapeHtml(str) {
 
 function decodeEntities(str) {
   return String(str || '')
-    .replace(/&quot;/g, '"').replace(/&#34;/g, '"')
-    .replace(/&amp;/g, '&').replace(/&#38;/g, '&')
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-    .replace(/&#39;/g, "'").replace(/&apos;/g, "'");
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&apos;/g, "'")
+    .replace(/&rsquo;/g, '’')
+    .replace(/&lsquo;/g, '‘')
+    .replace(/&rdquo;/g, '”')
+    .replace(/&ldquo;/g, '“')
+    .replace(/&ndash;/g, '–')
+    .replace(/&mdash;/g, '—')
+    .replace(/&nbsp;/g, ' ');
 }
 
 function normalizeSection(raw) {
@@ -79,7 +89,7 @@ function parseCSV(csvText) {
     const derivedSlug = rawId.includes('.') ? rawId.split('.').slice(1).join('.') : '';
     records.push({
       id: numericId,
-      title: (r.at(titleIdx) || '').trim(),
+      title: decodeEntities((r.at(titleIdx) || '').trim()),
       date: (r.at(dateIdx) || '').trim(),
       slug: (slugIdx >= 0 && r.at(slugIdx) ? r.at(slugIdx) : derivedSlug).trim(),
       section: sectionIdx >= 0 ? normalizeSection(r.at(sectionIdx)) : '',
@@ -87,6 +97,7 @@ function parseCSV(csvText) {
   }
   return records;
 }
+
 function replaceDivBlocksByClass(html, classRegex, replacer) {
   let out = html, searchPos = 0;
   while (true) {
@@ -109,6 +120,45 @@ function replaceDivBlocksByClass(html, classRegex, replacer) {
     searchPos = divStart + replacement.length;
   }
   return out;
+}
+function toTwitterWidgetUrl(rawUrl) {
+  return decodeEntities(String(rawUrl || ''))
+    .trim()
+    .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
+}
+
+function renderTweetOutput(attrs, fallbackUrl) {
+  const rawUrl = (attrs && attrs.url) || fallbackUrl || (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+  const widgetUrl = toTwitterWidgetUrl(rawUrl);
+  const cleanText = attrs && attrs.full_text
+    ? decodeEntities(String(attrs.full_text)).replace(/<[^>]+>/g, '').trim()
+    : '';
+
+  if (!cleanText) {
+    return widgetUrl
+      ? `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`
+      : '';
+  }
+
+  const authorName = escapeHtml(decodeEntities(attrs.name || attrs.username || 'X Post'));
+  const handle = attrs.username ? `@${escapeHtml(decodeEntities(attrs.username))}` : '';
+  const dateStr = attrs.date
+    ? new Date(attrs.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })
+    : '';
+  const photosHtml = Array.isArray(attrs.photos) && attrs.photos.length > 0
+    ? attrs.photos
+        .filter((p) => p && p.img_url)
+        .map((p) => `<img src="${escapeHtml(p.img_url)}" alt="Post image" loading="lazy">`)
+        .join('')
+    : '';
+  let quoteHtml = '';
+  if (attrs.quoted_tweet && attrs.quoted_tweet.full_text) {
+    const qName = escapeHtml(decodeEntities(attrs.quoted_tweet.name || attrs.quoted_tweet.username || ''));
+    const qHandle = attrs.quoted_tweet.username ? `@${escapeHtml(decodeEntities(attrs.quoted_tweet.username))}` : '';
+    const qText = escapeHtml(decodeEntities(String(attrs.quoted_tweet.full_text)).replace(/<[^>]+>/g, '').trim()).replace(/\n/g, '<br>');
+    quoteHtml = `<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>${qName}</strong> <span style="color:var(--muted);font-size:0.88rem;">${qHandle}</span><br>${qText}</blockquote>`;
+  }
+  return `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div><a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>${photosHtml}${quoteHtml}<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">${escapeHtml(dateStr)}</div></div>`;
 }
 
 function sanitizeAndEnhanceHtml(rawHtml) {
@@ -144,19 +194,46 @@ function sanitizeAndEnhanceHtml(rawHtml) {
 
   out = out.replace(/\sstyle="[^"]*background(?:-color)?\s*:[^"]*"/gi, '');
 
+  out = out.replace(
+    /<a\b[^>]*data-component-name=["']Twitter2ToDOM["'][^>]*>(?:[\s\S]*?<\/blockquote>\s*<\/a>|[\s\S]*?<\/a>)/gi,
+    (anchorBlock) => {
+      const hrefMatch = anchorBlock.match(/href=["']([^"']+)["']/i);
+      const fallbackUrl = hrefMatch ? decodeEntities(hrefMatch.at(1)) : '';
+      const attrMatch = anchorBlock.match(/data-attrs=(["'])([\s\S]*?)\1/i);
+      if (attrMatch) {
+        try {
+          const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
+          return renderTweetOutput(attrs, fallbackUrl);
+        } catch (_) {}
+      }
+      return renderTweetOutput(null, fallbackUrl);
+    }
+  );
+
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\btweet\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
     if (attrMatch) {
       try {
         const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
-        const tweetUrl = attrs.url || (attrs.id ? ['https://x.com', 'i', 'web', 'status', attrs.id].join('/') : '');
-        if (tweetUrl) return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
+        return renderTweetOutput(attrs, '');
       } catch (_) {}
     }
     const linkMatch = block.match(/href="(https?:\/\/(?:twitter\.com|x\.com)\/[^"]+)"/i);
-    if (linkMatch) return `<blockquote class="twitter-tweet"><a href="${linkMatch.at(1)}">${linkMatch.at(1)}</a></blockquote>`;
+    if (linkMatch) return renderTweetOutput(null, linkMatch.at(1));
     return block;
   });
+
+  out = out.replace(
+    /<blockquote[^>]*class=["'][^"']*twitter-tweet[^"']*["'][^>]*>[\s\S]*?<\/blockquote>/gi,
+    (bq) => {
+      const hrefMatch = bq.match(/href=["'](https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"']+)["']/i);
+      if (hrefMatch) {
+        const widgetUrl = toTwitterWidgetUrl(hrefMatch.at(1));
+        return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
+      }
+      return bq;
+    }
+  );
 
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
@@ -268,7 +345,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       const d = rec.date ? new Date(rec.date) : null;
       metaBySlug[rec.slug.toLowerCase()] = {
         id: rec.id,
-        title: rec.title,
+        title: decodeEntities(rec.title),
         date: d && !isNaN(d.getTime()) ? d : null,
         section: rec.section || '',
       };
@@ -278,10 +355,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const titleCachePath = 'titles-cache.json';
   const savedTitles = fs.existsSync(titleCachePath) ? JSON.parse(fs.readFileSync(titleCachePath, 'utf-8')) : {};
   for (const [s, cached] of Object.entries(savedTitles)) {
+    const cleanCachedTitle = cached.title ? decodeEntities(cached.title) : '';
+    if (cleanCachedTitle) savedTitles[s].title = cleanCachedTitle;
     const existing = metaBySlug[s] || {};
     metaBySlug[s] = {
       id: existing.id || '',
-      title: existing.title || cached.title,
+      title: existing.title || cleanCachedTitle,
       date: existing.date || (cached.date ? new Date(cached.date) : null),
       section: existing.section || normalizeSection(cached.section),
     };
@@ -306,11 +385,16 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
           date: existing.date || (pubStr ? new Date(pubStr) : null),
           section: existing.section || '',
         };
-        savedTitles[s] = { title: fullTitle, date: metaBySlug[s].date, section: metaBySlug[s].section };
+        savedTitles[s] = { ...savedTitles[s], title: fullTitle, date: metaBySlug[s].date, section: metaBySlug[s].section };
       }
     }
   } catch (err) {
     console.warn(`RSS sync skipped: ${err.message}`);
+  }
+
+  for (const s of Object.keys(metaBySlug)) {
+    if (metaBySlug[s].section === 'Rogue State') metaBySlug[s].section = '';
+    if (savedTitles[s] && savedTitles[s].section === 'Rogue State') savedTitles[s].section = '';
   }
 
   console.log('Syncing section assignments across all Substack sections...');
@@ -326,6 +410,11 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
         for (const p of posts) {
           if (!p.slug) continue;
+          const apiSecSlug = String(p.section_slug || (p.section && p.section.slug) || '').toLowerCase();
+          const apiSecName = String(p.section_name || (p.section && p.section.name) || '').toLowerCase();
+          if (!apiSecSlug && !apiSecName) continue;
+          if (apiSecSlug && apiSecSlug !== sec.slug.toLowerCase() && apiSecName !== sec.name.toLowerCase()) continue;
+
           const pSlug = String(p.slug).toLowerCase();
           const existing = metaBySlug[pSlug] || {};
           metaBySlug[pSlug] = {
@@ -335,6 +424,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
             section: sec.name,
           };
           savedTitles[pSlug] = {
+            ...savedTitles[pSlug],
             title: metaBySlug[pSlug].title,
             date: metaBySlug[pSlug].date,
             section: sec.name,
@@ -359,7 +449,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     }
   }
-
   const existingFilesBySlug = {};
   for (const f of fs.readdirSync(postsDir).filter((f) => f.endsWith('.html'))) {
     const s = f.replace(/^\d+\./, '').replace(/\.html$/i, '').toLowerCase();
@@ -367,26 +456,35 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   }
 
   let downloadedCount = 0;
+  let updatedCount = 0;
   for (const slug of publishedSlugs) {
-    if (!existingFilesBySlug[slug]) {
-      console.log(`Downloading new post: ${slug}`);
+    const existingFile = existingFilesBySlug[slug];
+    const remoteLastMod = sitemapDates[slug] || '';
+    const cachedLastMod = (savedTitles[slug] && savedTitles[slug].lastmod) || '';
+    const isNew = !existingFile;
+    const isEdited = existingFile && remoteLastMod && remoteLastMod !== cachedLastMod;
+
+    if (isNew || isEdited) {
+      console.log(`${isNew ? 'Downloading new post' : 'Updating edited post'}: ${slug}`);
       await sleep(1000);
       try {
         const html = await fetchTextWithRetry([SUBSTACK_BASE, 'p', encodeURIComponent(slug)].join('/'));
         const art = extractArticleFromHtml(html, slug);
         if (art.bodyHtml && art.title) {
-          const fname = `${art.id}.${slug}.html`;
+          const fname = existingFile || `${art.id}.${slug}.html`;
           fs.writeFileSync(path.join(postsDir, fname), art.bodyHtml, 'utf-8');
           existingFilesBySlug[slug] = fname;
           const existingSec = (metaBySlug[slug] && metaBySlug[slug].section) || art.section;
+          const postDate = art.date ? new Date(art.date) : (sitemapDates[slug] ? new Date(sitemapDates[slug]) : new Date());
           metaBySlug[slug] = {
             id: art.id,
             title: art.title,
-            date: art.date ? new Date(art.date) : (sitemapDates[slug] ? new Date(sitemapDates[slug]) : new Date()),
+            date: postDate,
             section: existingSec,
           };
-          savedTitles[slug] = { title: art.title, date: metaBySlug[slug].date, section: existingSec };
-          downloadedCount++;
+          savedTitles[slug] = { title: art.title, date: postDate, section: existingSec, lastmod: remoteLastMod };
+          if (isNew) downloadedCount++;
+          else updatedCount++;
         }
       } catch (err) {
         console.warn(`Skipped ${slug}: ${err.message}`);
@@ -395,7 +493,8 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   }
 
   fs.writeFileSync(titleCachePath, JSON.stringify(savedTitles, null, 2), 'utf-8');
-  console.log(`New posts downloaded: ${downloadedCount}`);
+  console.log(`New posts downloaded: ${downloadedCount} | Edited posts updated: ${updatedCount}`);
+
   const sharedThemeScript = `<script>
     (function() {
       const saved = localStorage.getItem('mirror-theme');
@@ -420,7 +519,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     });
   </script>`;
-
   const verifiedPosts = [];
   for (const slug of publishedSlugs) {
     const file = existingFilesBySlug[slug];
@@ -430,7 +528,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     if (!rawHtml || !rawHtml.trim()) continue;
 
     const meta = metaBySlug[slug] || {};
-    const title = (meta.title || '').trim() || slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ').trim();
+    const title = decodeEntities((meta.title || '').trim()) || slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ').trim();
     if (!title) continue;
 
     let pubDate = meta.date || (sitemapDates[slug] ? new Date(sitemapDates[slug]) : null);
@@ -463,7 +561,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   .video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }
   .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
   .twitter-tweet { margin: 2rem auto !important; }
-</style><script async src="${twitterWidgetsUrl}" charset="utf-8"></script></head><body><div class="archive-header"><a href="/">← Back to Full Archive</a><div class="header-right"><a href="${aboutLink}" target="_blank">About</a><a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a><button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1><div class="post-meta">Published on ${escapeHtml(displayDate)} · <a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div><article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article></body></html>`;
+</style></head><body><div class="archive-header"><a href="/">← Back to Full Archive</a><div class="header-right"><a href="${aboutLink}" target="_blank">About</a><a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a><button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1><div class="post-meta">Published on ${escapeHtml(displayDate)} · <a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div><article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article><script async src="${twitterWidgetsUrl}" charset="utf-8" onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script></body></html>`;
 
     fs.writeFileSync(path.join(targetPublicPostsDir, file), postPageHtml, 'utf-8');
     verifiedPosts.push({ file, title, section, timestamp: pubDate.getTime(), displayDate });
@@ -563,7 +661,83 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     }
   </script>
 </body></html>`;
+  const MIRROR_PUBLIC_URL = 'https://iq2qq.com';
+  const htmlToCleanText = (html) => decodeEntities(
+    String(html || '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
+      .replace(/<\/(p|div|h[1-6]|li|blockquote|tr)>/gi, '\n\n')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, ' ')
+  )
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  const postsWithText = verifiedPosts.map((p) => {
+    const raw = fs.readFileSync(path.join(postsDir, p.file), 'utf-8');
+    const cleanText = htmlToCleanText(sanitizeAndEnhanceHtml(raw));
+    const firstPara = cleanText.split('\n\n').find((line) => line.length > 40) || cleanText;
+    const excerpt = firstPara.slice(0, 220).replace(/\s+/g, ' ').trim() + (firstPara.length > 220 ? '...' : '');
+    return { ...p, cleanText, excerpt };
+  });
+
+  const uncategorizedPosts = postsWithText.filter((p) => !p.section);
+  const llmsLines = [
+    '# The Mirror – Complete Static Archive',
+    '',
+    `> Complete static archive of ${SUBSTACK_BASE} (${postsWithText.length} published posts across ${orderedSections.length} sections). Full corpus available at ${MIRROR_PUBLIC_URL}/llms-full.txt`,
+    '',
+    '## Core Pages',
+    `- [Archive Home](${MIRROR_PUBLIC_URL}/): Full searchable archive index`,
+    `- [Full Corpus Text](${MIRROR_PUBLIC_URL}/llms-full.txt): Complete plain-text archive of all posts`,
+    `- [Original Substack](${SUBSTACK_BASE}): Live publication`,
+    '',
+  ];
+
+  for (const secName of orderedSections) {
+    const secPosts = postsWithText.filter((p) => p.section === secName);
+    if (secPosts.length === 0) continue;
+    llmsLines.push(`## ${secName} (${secPosts.length})`);
+    for (const p of secPosts) {
+      llmsLines.push(`- [${p.title}](${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}) (${p.displayDate}): ${p.excerpt}`);
+    }
+    llmsLines.push('');
+  }
+
+  if (uncategorizedPosts.length > 0) {
+    llmsLines.push(`## General Archive (${uncategorizedPosts.length})`);
+    for (const p of uncategorizedPosts) {
+      llmsLines.push(`- [${p.title}](${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}) (${p.displayDate}): ${p.excerpt}`);
+    }
+    llmsLines.push('');
+  }
+
+  const llmsFullLines = [
+    '# The Mirror – Complete Full-Text Archive',
+    '',
+    `Total Posts: ${postsWithText.length} | Generated: ${new Date().toUTCString()}`,
+    '',
+    '---',
+    '',
+  ];
+
+  for (const p of postsWithText) {
+    llmsFullLines.push(`## ${p.title}`);
+    llmsFullLines.push(`- **Date:** ${p.displayDate}`);
+    if (p.section) llmsFullLines.push(`- **Section:** ${p.section}`);
+    llmsFullLines.push(`- **Mirror URL:** ${MIRROR_PUBLIC_URL}/posts/${encodeURIComponent(p.file)}`);
+    llmsFullLines.push(`- **Original URL:** ${SUBSTACK_BASE}/p/${p.file.replace(/^\d+\./, '').replace(/\.html$/i, '')}`);
+    llmsFullLines.push('');
+    llmsFullLines.push(p.cleanText);
+    llmsFullLines.push('');
+    llmsFullLines.push('---');
+    llmsFullLines.push('');
+  }
 
   fs.writeFileSync(path.join(publicDir, 'index.html'), indexHtml, 'utf-8');
-  console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections.`);
+  fs.writeFileSync(path.join(publicDir, 'llms.txt'), llmsLines.join('\n'), 'utf-8');
+  fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
+  console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
+
