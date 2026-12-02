@@ -135,12 +135,16 @@ function sanitizeAndEnhanceHtml(rawHtml) {
  if (attrMatch) {
  try {
  const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
- const tweetUrl = attrs.url || (attrs.id ? ['https://x.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+ const rawUrl = attrs.url || (attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+ const tweetUrl = rawUrl.replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com');
  if (tweetUrl) return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
  } catch (_) {}
  }
  const linkMatch = block.match(/href="(https?:\/\/(?:twitter\.com|x\.com)\/[^"]+)"/i);
- if (linkMatch) return `<blockquote class="twitter-tweet"><a href="${linkMatch.at(1)}">${linkMatch.at(1)}</a></blockquote>`;
+ if (linkMatch) {
+ const tweetUrl = linkMatch.at(1).replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com');
+ return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
+ }
  return block;
  });
  out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
@@ -164,6 +168,7 @@ function sanitizeAndEnhanceHtml(rawHtml) {
  });
  return out;
 }
+
 async function fetchTextWithRetry(url, retries = 3) {
  for (let attempt = 1; attempt <= retries; attempt++) {
  const res = await fetch(url, {
