@@ -154,11 +154,6 @@ function sanitizeAndEnhanceHtml(rawHtml) {
 
   out = out.replace(/\sstyle="[^"]*background(?:-color)?\s*:[^"]*"/gi, '');
 
-  const normalizeTweetUrl = (u) => {
-    const clean = decodeEntities(String(u || '')).trim().split('?')[0];
-    return clean.replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
-  };
-
   out = replaceDivBlocksByClass(
     out,
     /<div[^>]*(?:class="[^"]*\btweet[^"]*"|data-component-name="[^"]*Twitter[^"]*")[^>]*>/i,
@@ -167,25 +162,23 @@ function sanitizeAndEnhanceHtml(rawHtml) {
       if (attrMatch) {
         try {
           const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
-          const rawUrl = attrs.url || (attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
-          const tweetUrl = normalizeTweetUrl(rawUrl);
+          const tweetUrl = attrs.url || (attrs.id ? ['https://x.com', 'i', 'web', 'status', attrs.id].join('/') : '');
           if (tweetUrl) return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
         } catch (_) {}
       }
       const linkMatch = block.match(/href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"]+)"/i);
       if (linkMatch) {
-        const tweetUrl = normalizeTweetUrl(linkMatch.at(1));
+        const tweetUrl = decodeEntities(linkMatch.at(1));
         return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
       }
       return block;
     }
   );
 
-  // Safe single-paragraph tweet URL converter (never matches across multiple tags)
   out = out.replace(
     /<p[^>]*>\s*<a[^>]+href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/"]+\/status\/\d+[^"]*)"[^>]*>[^<]*<\/a>\s*<\/p>/gi,
     (_, hrefUrl) => {
-      const tweetUrl = normalizeTweetUrl(hrefUrl);
+      const tweetUrl = decodeEntities(hrefUrl);
       return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
     }
   );
@@ -516,7 +509,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   .video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }
   .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
   .twitter-tweet { margin: 2rem auto !important; }
-</style></head><body><div class="archive-header"><a href="/">← Back to Full Archive</a><div class="header-right"><a href="${aboutLink}" target="_blank">About</a><a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a><button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1><div class="post-meta">Published on ${escapeHtml(displayDate)} · <a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div><article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article><script async src="${twitterWidgetsUrl}" charset="utf-8"></script></body></html>`;
+</style></head><body><div class="archive-header"><a href="/">← Back to Full Archive</a><div class="header-right"><a href="${aboutLink}" target="_blank">About</a><a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a><button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1><div class="post-meta">Published on ${escapeHtml(displayDate)} · <a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div><article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article><script async src="${twitterWidgetsUrl}" charset="utf-8" onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script></body></html>`;
 
     fs.writeFileSync(path.join(targetPublicPostsDir, file), postPageHtml, 'utf-8');
     verifiedPosts.push({ file, title, section, timestamp: pubDate.getTime(), displayDate });
