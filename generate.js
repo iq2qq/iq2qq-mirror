@@ -340,6 +340,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     console.warn(`RSS sync skipped: ${err.message}`);
   }
 
+  // Clear stale Rogue State assignments so only verified Rogue State posts keep it
+  for (const s of Object.keys(metaBySlug)) {
+    if (metaBySlug[s].section === 'Rogue State') metaBySlug[s].section = '';
+    if (savedTitles[s] && savedTitles[s].section === 'Rogue State') savedTitles[s].section = '';
+  }
+
   console.log('Syncing section assignments across all Substack sections...');
   for (const sec of SECTIONS) {
     let offset = 0;
@@ -353,6 +359,11 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
         for (const p of posts) {
           if (!p.slug) continue;
+          const apiSecSlug = String(p.section_slug || (p.section && p.section.slug) || '').toLowerCase();
+          const apiSecName = String(p.section_name || (p.section && p.section.name) || '').toLowerCase();
+          if (!apiSecSlug && !apiSecName) continue;
+          if (apiSecSlug && apiSecSlug !== sec.slug.toLowerCase() && apiSecName !== sec.name.toLowerCase()) continue;
+
           const pSlug = String(p.slug).toLowerCase();
           const existing = metaBySlug[pSlug] || {};
           metaBySlug[pSlug] = {
@@ -678,4 +689,3 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
   console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
-
