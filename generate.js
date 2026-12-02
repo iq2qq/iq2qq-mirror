@@ -415,7 +415,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
  const section = normalizeSection(meta.section);
  const srcLink = [SUBSTACK_BASE, 'p', slug].join('/');
  const aboutLink = [SUBSTACK_BASE, 'about'].join('/');
- const twitterWidgetsUrl = ['https://twitter.com', 'widgets.js'].join('/');
+ const twitterWidgetsUrl = ['https://platform.twitter.com', 'widgets.js'].join('/');
  const displayDate = pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
  const pillHtml = section ? `<div class="section-pill">${escapeHtml(section)}</div>` : '';
  const postPageHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${escapeHtml(title)} – The Mirror</title>${sharedThemeScript}<style>
