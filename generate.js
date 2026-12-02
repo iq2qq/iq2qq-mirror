@@ -1,3 +1,4 @@
+
 const fs = require('fs');
 const path = require('path');
 
@@ -154,30 +155,36 @@ function sanitizeAndEnhanceHtml(rawHtml) {
 
   out = out.replace(/\sstyle="[^"]*background(?:-color)?\s*:[^"]*"/gi, '');
 
-  const normalizeTweetUrl = (u) =>
-    String(u || '').trim().replace(/^https?:\/\/(www\.)?x\.com\//i, 'https://twitter.com');
+  const normalizeTweetUrl = (u) => {
+    const clean = decodeEntities(String(u || '')).trim().split('?')[0];
+    return clean.replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
+  };
 
-  out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\btweet\b[^"]*"[^>]*>/i, (block) => {
-    const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
-    if (attrMatch) {
-      try {
-        const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
-        const rawUrl = attrs.url || (attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
-        const tweetUrl = normalizeTweetUrl(rawUrl);
-        if (tweetUrl) return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
-      } catch (_) {}
+  out = replaceDivBlocksByClass(
+    out,
+    /<div[^>]*(?:class="[^"]*\btweet[^"]*"|data-component-name="[^"]*Twitter[^"]*")[^>]*>/i,
+    (block) => {
+      const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
+      if (attrMatch) {
+        try {
+          const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
+          const rawUrl = attrs.url || (attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+          const tweetUrl = normalizeTweetUrl(rawUrl);
+          if (tweetUrl) return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
+        } catch (_) {}
+      }
+      const linkMatch = block.match(/href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"]+)"/i);
+      if (linkMatch) {
+        const tweetUrl = normalizeTweetUrl(linkMatch.at(1));
+        return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
+      }
+      return block;
     }
-    const linkMatch = block.match(/href="(https?:\/\/(?:twitter\.com|x\.com)\/[^"]+)"/i);
-    if (linkMatch) {
-      const tweetUrl = normalizeTweetUrl(linkMatch.at(1));
-      return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
-    }
-    return block;
-  });
+  );
 
   out = out.replace(
-    /<p[^>]*>\s*(?:<a[^>]+href="(https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)\/[^/]+\/status\/\d+[^"]*)"[^>]*>[\s\S]*?<\/a>|(https?:\/\/(?:www\.)?(?:twitter\.com|x\.com)\/[^/\s<]+\/status\/\d+[^\s<]*))\s*<\/p>/gi,
-    (_, hrefUrl, plainUrl) => {
+    /<(p|div|figure)[^>]*>\s*(?:<(?:span|em|strong|b|i)[^>]*>\s*)*(?:<a[^>]+href="(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/"]+\/status\/\d+[^"]*)"[^>]*>[\s\S]*?<\/a>|(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^/\s<]+\/status\/\d+[^\s<]*))\s*(?:<\/(?:span|em|strong|b|i)>\s*)*<\/\1>/gi,
+    (_, _tag, hrefUrl, plainUrl) => {
       const tweetUrl = normalizeTweetUrl(hrefUrl || plainUrl);
       return `<blockquote class="twitter-tweet"><a href="${tweetUrl}">${tweetUrl}</a></blockquote>`;
     }
@@ -340,7 +347,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     console.warn(`RSS sync skipped: ${err.message}`);
   }
 
-  // Clear stale Rogue State assignments so only verified Rogue State posts keep it
   for (const s of Object.keys(metaBySlug)) {
     if (metaBySlug[s].section === 'Rogue State') metaBySlug[s].section = '';
     if (savedTitles[s] && savedTitles[s].section === 'Rogue State') savedTitles[s].section = '';
