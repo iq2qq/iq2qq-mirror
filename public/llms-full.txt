@@ -1,6 +1,6 @@
 # The Mirror – Complete Full-Text Archive
 
-Total Posts: 630 | Generated: Wed, 02 Dec 2026 21:20:59 GMT
+Total Posts: 630 | Generated: Thu, 03 Dec 2026 09:45:57 GMT
 
 ---
 
@@ -873,7 +873,6 @@ On 26 November 2026, BBC News published an exclusive sit-down interview with Ukr
 
 ## The £25 Million Influencer Banana: How Andy Burnham Transformed Number 10 Into a TikTok Clown Show...
 - **Date:** 26 November 2026
-- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/226673705.the-25-million-influencer-banana.html
 - **Original URL:** https://iq2qq.com/p/the-25-million-influencer-banana
 
@@ -1500,7 +1499,6 @@ On Tuesday 17 November 2026, The Economist unveiled The World Ahead 2027 —its 
 
 ## Toliver's Co-op Live Cancelled! (with Unknown? Release at This Stage)
 - **Date:** 23 November 2026
-- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/226185154.tolivers-co-op-live-cancelled-with.html
 - **Original URL:** https://iq2qq.com/p/tolivers-co-op-live-cancelled-with
 
@@ -2162,7 +2160,7 @@ The UK government had a choice. A break point in the controversial £330 million
 
 ---
 
-## The Twelve-Day Enclosure: How a Legacy Code Bug Became the Architecture of Permanent Crisis
+## The Twelve-Day Enclosure: How a Legacy Code ‘Bug’ Became the Architecture of Permanent Crisis
 - **Date:** 2 November 2026
 - **Section:** Important Issues & Events
 - **Mirror URL:** https://iq2qq.com/posts/223175715.the-twelve-day-enclosure-how-a-legacy.html
@@ -2395,7 +2393,7 @@ How a patchable PHP vulnerability, a controlled-detonation exploit video, a hous
 
 ---
 
-## The Closed Loop: How the Permanent War State Weaponises the AI Panic
+## The Closed Loop: How the Permanent War State Weaponises AI Panic
 - **Date:** 10 October 2026
 - **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/the-closed-loop-how-the-permanent.html
@@ -2717,7 +2715,6 @@ The analysis of 2 September mapped the cascade that turns sandbox containment fa
 
 ## Scot-Free: Nicola Sturgeon Signs with Prestigious London Talent Agency
 - **Date:** 26 September 2026
-- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/scot-free-nicola-sturgeon-signs-with.html
 - **Original URL:** https://iq2qq.com/p/scot-free-nicola-sturgeon-signs-with
 
