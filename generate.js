@@ -49,6 +49,7 @@ function normalizeSection(raw) {
   );
   return match ? match.name : s;
 }
+
 function parseCSV(csvText) {
   const rows = [];
   let row = [], field = '', inQuotes = false;
@@ -124,24 +125,17 @@ function toTwitterWidgetUrl(rawUrl) {
     .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
 }
 
-function renderClientTweetPlaceholder(rawUrl) {
-  const cleanUrl = decodeEntities(String(rawUrl || '')).trim();
-  if (!cleanUrl) return '';
-  return [
-    `<div class="client-tweet" data-tweet-url="${escapeHtml(cleanUrl)}" `,
-    `style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
-    `<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" `,
-    `style="font-size:0.95rem;font-weight:600;">${escapeHtml(cleanUrl)} ↗</a></div>`
-  ].join('');
-}
 function renderTweetOutput(attrs, fallbackUrl) {
   const rawUrl = (attrs && attrs.url) || fallbackUrl ||
     (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+  const widgetUrl = toTwitterWidgetUrl(rawUrl);
   const cleanText = attrs && attrs.full_text
     ? decodeEntities(String(attrs.full_text)).replace(/<[^>]+>/g, '').trim()
     : '';
   if (!cleanText) {
-    return renderClientTweetPlaceholder(rawUrl);
+    return widgetUrl
+      ? `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`
+      : '';
   }
   const authorName = escapeHtml(decodeEntities(attrs.name || attrs.username || 'X Post'));
   const handle = attrs.username ? `@${escapeHtml(decodeEntities(attrs.username))}` : '';
@@ -171,7 +165,7 @@ function renderTweetOutput(attrs, fallbackUrl) {
     `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
     `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">`,
     `<div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div>`,
-    `<a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" `,
+    `<a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" `,
     `style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div>`,
     `<div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">`,
     `${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>`,
@@ -238,13 +232,19 @@ function sanitizeAndEnhanceHtml(rawHtml) {
     /<blockquote[^>]*class=["'][^"']*twitter-tweet[^"']*["'][^>]*>[\s\S]*?<\/blockquote>/gi,
     (bq) => {
       const hrefMatch = bq.match(/href=["'](https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"']+)["']/i);
-      if (hrefMatch) return renderClientTweetPlaceholder(hrefMatch.at(1));
+      if (hrefMatch) {
+        const widgetUrl = toTwitterWidgetUrl(hrefMatch.at(1));
+        return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
+      }
       return bq;
     }
   );
   out = out.replace(
     /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi,
-    (_, hrefUrl, textUrl) => renderClientTweetPlaceholder(hrefUrl || textUrl)
+    (_, hrefUrl, textUrl) => {
+      const widgetUrl = toTwitterWidgetUrl(hrefUrl || textUrl);
+      return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
+    }
   );
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
@@ -331,6 +331,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const id = idMatch ? idMatch.at(1) : String(Date.now());
   return { id, slug: fallbackSlug, title, date: pubDate, section, bodyHtml };
 }
+
 (async () => {
   const postsDir = 'posts', publicDir = 'public', targetPublicPostsDir = path.join(publicDir, 'posts');
   if (!fs.existsSync(postsDir)) fs.mkdirSync(postsDir, { recursive: true });
@@ -467,6 +468,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     }
   }
+
   const existingFilesBySlug = {};
   for (const f of fs.readdirSync(postsDir).filter((f) => f.endsWith('.html'))) {
     const s = f.replace(/^\d+\./, '').replace(/\.html$/i, '').toLowerCase();
@@ -511,7 +513,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
   fs.writeFileSync(titleCachePath, JSON.stringify(savedTitles, null, 2), 'utf-8');
   console.log(`New posts downloaded: ${downloadedCount} | Edited posts updated: ${updatedCount}`);
-
   const sharedThemeScript = `<script>
     (function() {
       const saved = localStorage.getItem('mirror-theme');
@@ -531,97 +532,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const btn = document.getElementById('themeBtn');
       if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+      if (isDark) {
+        document.querySelectorAll('blockquote.twitter-tweet').forEach(el => el.setAttribute('data-theme', 'dark'));
+      }
     });
   </script>`;
-  const clientTweetHydratorScript = `<script>
-    (function() {
-      function esc(s) {
-        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-      }
-      function renderCard(el, url, t) {
-        var name = esc(t.name || t.user || 'X Post');
-        var handle = t.user ? '@' + esc(t.user) : '';
-        var dateStr = t.date ? new Date(t.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
-        var photos = (t.photos || []).map(function(u) {
-          return '<img src="' + esc(u) + '" alt="Post image" loading="lazy" style="max-width:100%;height:auto;border-radius:6px;display:block;margin:0.85rem auto;">';
-        }).join('');
-        var quote = t.quote ? '<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>' + esc(t.quote.name) + '</strong> <span style="color:var(--muted);font-size:0.88rem;">@' + esc(t.quote.user) + '</span><br>' + esc(t.quote.text).replace(/\\n/g, '<br>') + '</blockquote>' : '';
-        el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>' + name + '</strong> <span style="color:var(--muted);font-size:0.9rem;">' + handle + '</span></div><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">' + esc(t.text).replace(/\\n/g, '<br>') + '</div>' + photos + quote + '<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">' + esc(dateStr) + '</div>';
-      }
-      function loadViaJsonp(el, url, user, id) {
-        var cbName = 'twCb_' + id + '_' + Math.floor(Math.random() * 100000);
-        window[cbName] = function(data) {
-          delete window[cbName];
-          if (!data || !data.html) return;
-          var tmp = document.createElement('div');
-          tmp.innerHTML = data.html;
-          var p = tmp.querySelector('p');
-          var text = p ? p.innerText : '';
-          var handleMatch = (data.author_url || '').match(/\\/([^\\/?#]+)$/);
-          if (text) {
-            renderCard(el, url, {
-              text: text,
-              name: data.author_name || user,
-              user: handleMatch ? handleMatch[1] : user,
-              date: '',
-              photos: [],
-              quote: null
-            });
-          }
-        };
-        var s = document.createElement('script');
-        s.src = 'https://twitter.com' + encodeURIComponent('https://twitter.com' + user + '/status/' + id) + '&callback=' + cbName;
-        document.body.appendChild(s);
-      }
-      async function hydrateTweet(el) {
-        var url = el.getAttribute('data-tweet-url') || '';
-        var m = url.match(/(?:twitter\\.com|x\\.com)\\/([a-zA-Z0-9_]+)\\/status\\/(\\d+)/i);
-        if (!m) return;
-        var user = m[1], id = m[2];
-        try {
-          var fxUrl = ['https://fxtwitter.com', user, 'status', id].join('/');
-          var r1 = await fetch(fxUrl);
-          if (r1.ok) {
-            var j1 = await r1.json();
-            if (j1 && j1.tweet && j1.tweet.text) {
-              var tw = j1.tweet;
-              renderCard(el, url, {
-                text: tw.text,
-                name: tw.author && tw.author.name,
-                user: (tw.author && tw.author.screen_name) || user,
-                date: tw.created_at,
-                photos: tw.media && tw.media.photos ? tw.media.photos.map(function(p){ return p.url; }).filter(Boolean) : [],
-                quote: tw.quote && tw.quote.text ? { text: tw.quote.text, name: tw.quote.author && tw.quote.author.name, user: tw.quote.author && tw.quote.author.screen_name } : null
-              });
-              return;
-            }
-          }
-        } catch (e) {}
-        try {
-          var vxUrl = ['https://vxtwitter.com', user, 'status', id].join('/');
-          var r2 = await fetch(vxUrl);
-          if (r2.ok) {
-            var tw2 = await r2.json();
-            if (tw2 && tw2.text) {
-              renderCard(el, url, {
-                text: tw2.text,
-                name: tw2.user_name,
-                user: tw2.user_screen_name || user,
-                date: tw2.date,
-                photos: Array.isArray(tw2.mediaURLs) ? tw2.mediaURLs.filter(function(u){ return /\\.(jpg|jpeg|png|webp)/i.test(u); }) : [],
-                quote: tw2.qrt && tw2.qrt.text ? { text: tw2.qrt.text, name: tw2.qrt.user_name, user: tw2.qrt.user_screen_name } : null
-              });
-              return;
-            }
-          }
-        } catch (e) {}
-        loadViaJsonp(el, url, user, id);
-      }
-      window.addEventListener('DOMContentLoaded', function() {
-        document.querySelectorAll('.client-tweet').forEach(hydrateTweet);
-      });
-    })();
-  </script>`;
+
   const verifiedPosts = [];
   for (const slug of publishedSlugs) {
     const file = existingFilesBySlug[slug];
@@ -638,6 +554,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const section = normalizeSection(meta.section);
     const srcLink = [SUBSTACK_BASE, 'p', slug].join('/');
     const aboutLink = [SUBSTACK_BASE, 'about'].join('/');
+    const twitterWidgetsUrl = ['https://twitter.com', 'widgets.js'].join('/');
     const displayDate = pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
     const pillHtml = section ? `<div class="section-pill">${escapeHtml(section)}</div>` : '';
 
@@ -664,6 +581,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       `.post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }`,
       `.video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }`,
       `.video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }`,
+      `.twitter-tweet { margin: 2rem auto !important; }`,
       `</style></head><body>`,
       `<div class="archive-header"><a href="/">← Back to Full Archive</a>`,
       `<div class="header-right"><a href="${aboutLink}" target="_blank">About</a>`,
@@ -673,7 +591,8 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       `<div class="post-meta">Published on ${escapeHtml(displayDate)} · `,
       `<a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div>`,
       `<article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article>`,
-      `${clientTweetHydratorScript}`,
+      `<script async src="${twitterWidgetsUrl}" charset="utf-8" `,
+      `onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script>`,
       `</body></html>`
     ].join('');
 
@@ -716,7 +635,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
     `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
     `<title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}<style>`,
-    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5ea; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
+    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5e5; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
     `[data-theme="dark"] { --bg: #121214; --card: #1c1c1e; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --input-border: #3a3a3c; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; }`,
     `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
     `.top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem; flex-wrap: wrap; }`,
@@ -847,3 +766,4 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
   console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
+
