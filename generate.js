@@ -209,7 +209,7 @@ function renderTweetOutput(attrs, fallbackUrl) {
       hydratedHtml = hydratedHtml.replace(m[0], cardHtml);
     }
 
-function sanitizeAndEnhanceHtml(rawHtml) {
+function sanitizeAndEnhanceHtml(hydratedrawHtml) {
   let out = String(rawHtml || '');
 
   const bodyMarker = out.indexOf('class="body markup"');
