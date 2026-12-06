@@ -124,18 +124,62 @@ function toTwitterWidgetUrl(rawUrl) {
     .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
 }
 
-const tweetCache = new Map();
+const tweetCachePath = 'tweets-cache.json';
+const savedTweets = fs.existsSync(tweetCachePath)
+  ? JSON.parse(fs.readFileSync(tweetCachePath, 'utf-8'))
+  : {};
+
 async function fetchTweetAttrs(tweetUrl) {
   const m = String(tweetUrl || '').match(/(?:twitter\.com|x\.com)\/([a-zA-Z0-9_]+)\/status\/(\d+)/i);
   if (!m) return null;
   const user = m[1];
   const tweetId = m[2];
-  if (tweetCache.has(tweetId)) return tweetCache.get(tweetId);
+  if (savedTweets[tweetId]) return savedTweets[tweetId];
+
+  const browserHeaders = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Accept': 'application/json, text/plain, */*',
+    'Accept-Language': 'en-US,en;q=0.9',
+  };
 
   try {
-    const res = await fetch(`https://fxtwitter.com{user}/status/${tweetId}`, {
-      headers: { 'User-Agent': 'MirrorStaticArchive/1.0', Accept: 'application/json' },
-    });
+    await sleep(300);
+    const res = await fetch(`https://vxtwitter.com{user}/status/${tweetId}`, { headers: browserHeaders });
+    console.log(`[Tweet] vxtwitter ${user}/${tweetId} -> ${res.status}`);
+    if (res.ok) {
+      const t = await res.json();
+      if (t && t.text) {
+        const attrs = {
+          id: tweetId,
+          url: tweetUrl,
+          full_text: t.text,
+          name: t.user_name || user,
+          username: t.user_screen_name || user,
+          date: t.date || '',
+          photos: Array.isArray(t.mediaURLs)
+            ? t.mediaURLs.filter((u) => /\.(jpg|jpeg|png|webp)/i.test(u)).map((u) => ({ img_url: u }))
+            : [],
+          quoted_tweet: t.qrt && t.qrt.text
+            ? {
+                full_text: t.qrt.text,
+                name: t.qrt.user_name || '',
+                username: t.qrt.user_screen_name || '',
+              }
+            : null,
+        };
+        savedTweets[tweetId] = attrs;
+        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
+        return attrs;
+      }
+    }
+  } catch (err) {
+    console.log(`[Tweet] vxtwitter err ${tweetId}: ${err.message}`);
+  }
+
+  try {
+    await sleep(300);
+    const res = await fetch(`https://fxtwitter.com{user}/status/${tweetId}`, { headers: browserHeaders });
+    console.log(`[Tweet] fxtwitter ${user}/${tweetId} -> ${res.status}`);
     if (res.ok) {
       const json = await res.json();
       const t = json && json.tweet;
@@ -158,15 +202,20 @@ async function fetchTweetAttrs(tweetUrl) {
               }
             : null,
         };
-        tweetCache.set(tweetId, attrs);
+        savedTweets[tweetId] = attrs;
+        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
         return attrs;
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.log(`[Tweet] fxtwitter err ${tweetId}: ${err.message}`);
+  }
 
   try {
+    await sleep(300);
     const oembedUrl = `https://twitter.com{encodeURIComponent(toTwitterWidgetUrl(tweetUrl))}&omit_script=true`;
-    const res = await fetch(oembedUrl, { headers: { Accept: 'application/json' } });
+    const res = await fetch(oembedUrl, { headers: browserHeaders });
+    console.log(`[Tweet] oembed ${user}/${tweetId} -> ${res.status}`);
     if (res.ok) {
       const data = await res.json();
       const pMatch = data && data.html && data.html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
@@ -184,13 +233,15 @@ async function fetchTweetAttrs(tweetUrl) {
           photos: [],
           quoted_tweet: null,
         };
-        tweetCache.set(tweetId, attrs);
+        savedTweets[tweetId] = attrs;
+        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
         return attrs;
       }
     }
-  } catch (_) {}
+  } catch (err) {
+    console.log(`[Tweet] oembed err ${tweetId}: ${err.message}`);
+  }
 
-  tweetCache.set(tweetId, null);
   return null;
 }
 
