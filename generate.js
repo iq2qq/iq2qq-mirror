@@ -131,28 +131,28 @@ async function fetchTweetAttrs(tweetUrl) {
   const tweetId = idMatch[1];
   if (tweetCache.has(tweetId)) return tweetCache.get(tweetId);
   try {
-    const apiUrl = `https://twimg.com{tweetId}&lang=en&token=x`;
-    const res = await fetch(apiUrl, { headers: { 'User-Agent': USER_AGENT } });
+    const res = await fetch(`https://fxtwitter.com{tweetId}`, {
+      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+    });
     if (!res.ok) { tweetCache.set(tweetId, null); return null; }
-    const data = await res.json();
-    if (!data || !data.text) { tweetCache.set(tweetId, null); return null; }
+    const json = await res.json();
+    const t = json && json.tweet;
+    if (!t || !t.text) { tweetCache.set(tweetId, null); return null; }
     const attrs = {
       id: tweetId,
       url: tweetUrl,
-      full_text: data.text,
-      name: data.user && data.user.name ? data.user.name : '',
-      username: data.user && data.user.screen_name ? data.user.screen_name : '',
-      date: data.created_at || '',
-      photos: Array.isArray(data.mediaDetails)
-        ? data.mediaDetails
-            .filter((m) => m.type === 'photo' && m.media_url_https)
-            .map((m) => ({ img_url: m.media_url_https }))
+      full_text: t.text,
+      name: (t.author && t.author.name) || '',
+      username: (t.author && t.author.screen_name) || '',
+      date: t.created_at || '',
+      photos: t.media && Array.isArray(t.media.photos)
+        ? t.media.photos.filter((p) => p.url).map((p) => ({ img_url: p.url }))
         : [],
-      quoted_tweet: data.quoted_tweet && data.quoted_tweet.text
+      quoted_tweet: t.quote && t.quote.text
         ? {
-            full_text: data.quoted_tweet.text,
-            name: data.quoted_tweet.user && data.quoted_tweet.user.name ? data.quoted_tweet.user.name : '',
-            username: data.quoted_tweet.user && data.quoted_tweet.user.screen_name ? data.quoted_tweet.user.screen_name : '',
+            full_text: t.quote.text,
+            name: (t.quote.author && t.quote.author.name) || '',
+            username: (t.quote.author && t.quote.author.screen_name) || '',
           }
         : null,
     };
@@ -450,7 +450,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     if (metaBySlug[s].section === 'Rogue State') metaBySlug[s].section = '';
     if (savedTitles[s] && savedTitles[s].section === 'Rogue State') savedTitles[s].section = '';
   }
-
   console.log('Syncing section assignments across all Substack sections...');
   for (const sec of SECTIONS) {
     let offset = 0;
@@ -500,6 +499,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     }
   }
+
   const existingFilesBySlug = {};
   for (const f of fs.readdirSync(postsDir).filter((f) => f.endsWith('.html'))) {
     const s = f.replace(/^\d+\./, '').replace(/\.html$/i, '').toLowerCase();
@@ -544,7 +544,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
   fs.writeFileSync(titleCachePath, JSON.stringify(savedTitles, null, 2), 'utf-8');
   console.log(`New posts downloaded: ${downloadedCount} | Edited posts updated: ${updatedCount}`);
-
   const sharedThemeScript = `<script>
     (function() {
       const saved = localStorage.getItem('mirror-theme');
