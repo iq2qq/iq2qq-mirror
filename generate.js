@@ -126,42 +126,72 @@ function toTwitterWidgetUrl(rawUrl) {
 
 const tweetCache = new Map();
 async function fetchTweetAttrs(tweetUrl) {
-  const idMatch = String(tweetUrl || '').match(/\/status\/(\d+)/i);
-  if (!idMatch) return null;
-  const tweetId = idMatch[1];
+  const m = String(tweetUrl || '').match(/(?:twitter\.com|x\.com)\/([a-zA-Z0-9_]+)\/status\/(\d+)/i);
+  if (!m) return null;
+  const user = m[1];
+  const tweetId = m[2];
   if (tweetCache.has(tweetId)) return tweetCache.get(tweetId);
+
   try {
-    const res = await fetch(`https://fxtwitter.com{tweetId}`, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+    const res = await fetch(`https://fxtwitter.com{user}/status/${tweetId}`, {
+      headers: { 'User-Agent': 'MirrorStaticArchive/1.0', Accept: 'application/json' },
     });
-    if (!res.ok) { tweetCache.set(tweetId, null); return null; }
-    const json = await res.json();
-    const t = json && json.tweet;
-    if (!t || !t.text) { tweetCache.set(tweetId, null); return null; }
-    const attrs = {
-      id: tweetId,
-      url: tweetUrl,
-      full_text: t.text,
-      name: (t.author && t.author.name) || '',
-      username: (t.author && t.author.screen_name) || '',
-      date: t.created_at || '',
-      photos: t.media && Array.isArray(t.media.photos)
-        ? t.media.photos.filter((p) => p.url).map((p) => ({ img_url: p.url }))
-        : [],
-      quoted_tweet: t.quote && t.quote.text
-        ? {
-            full_text: t.quote.text,
-            name: (t.quote.author && t.quote.author.name) || '',
-            username: (t.quote.author && t.quote.author.screen_name) || '',
-          }
-        : null,
-    };
-    tweetCache.set(tweetId, attrs);
-    return attrs;
-  } catch (_) {
-    tweetCache.set(tweetId, null);
-    return null;
-  }
+    if (res.ok) {
+      const json = await res.json();
+      const t = json && json.tweet;
+      if (t && t.text) {
+        const attrs = {
+          id: tweetId,
+          url: tweetUrl,
+          full_text: t.text,
+          name: (t.author && t.author.name) || user,
+          username: (t.author && t.author.screen_name) || user,
+          date: t.created_at || '',
+          photos: t.media && Array.isArray(t.media.photos)
+            ? t.media.photos.filter((p) => p.url).map((p) => ({ img_url: p.url }))
+            : [],
+          quoted_tweet: t.quote && t.quote.text
+            ? {
+                full_text: t.quote.text,
+                name: (t.quote.author && t.quote.author.name) || '',
+                username: (t.quote.author && t.quote.author.screen_name) || '',
+              }
+            : null,
+        };
+        tweetCache.set(tweetId, attrs);
+        return attrs;
+      }
+    }
+  } catch (_) {}
+
+  try {
+    const oembedUrl = `https://twitter.com{encodeURIComponent(toTwitterWidgetUrl(tweetUrl))}&omit_script=true`;
+    const res = await fetch(oembedUrl, { headers: { Accept: 'application/json' } });
+    if (res.ok) {
+      const data = await res.json();
+      const pMatch = data && data.html && data.html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+      const rawText = pMatch ? pMatch[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '';
+      const cleanText = decodeEntities(rawText).trim();
+      if (cleanText) {
+        const handleMatch = data.author_url && data.author_url.match(/\/([^/?#]+)$/);
+        const attrs = {
+          id: tweetId,
+          url: tweetUrl,
+          full_text: cleanText,
+          name: data.author_name || user,
+          username: handleMatch ? handleMatch[1] : user,
+          date: '',
+          photos: [],
+          quoted_tweet: null,
+        };
+        tweetCache.set(tweetId, attrs);
+        return attrs;
+      }
+    }
+  } catch (_) {}
+
+  tweetCache.set(tweetId, null);
+  return null;
 }
 
 function renderTweetOutput(attrs, fallbackUrl) {
