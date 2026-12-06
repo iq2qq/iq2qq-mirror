@@ -25,8 +25,8 @@ function escapeHtml(str) {
 
 function decodeEntities(str) {
   return String(str || '')
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -45,11 +45,11 @@ function normalizeSection(raw) {
   const s = decodeEntities(String(raw || '')).trim();
   if (!s || s.toLowerCase() === 'main' || s.toLowerCase() === 'newsletter') return '';
   const match = SECTIONS.find(
-    (sec) => sec.name.toLowerCase() === s.toLowerCase() || sec.slug.toLowerCase() === s.toLowerCase()
+    (sec) => sec.name.toLowerCase() === s.toLowerCase() ||
+      sec.slug.toLowerCase() === s.toLowerCase()
   );
   return match ? match.name : s;
 }
-
 function parseCSV(csvText) {
   const rows = [];
   let row = [], field = '', inQuotes = false;
@@ -62,9 +62,11 @@ function parseCSV(csvText) {
     } else {
       if (ch === '"') inQuotes = true;
       else if (ch === ',') { row.push(field.trim()); field = ''; }
-      else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
-      else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
-      else field += ch;
+      else if (ch === '\r' && next === '\n') {
+        row.push(field.trim()); rows.push(row); row = []; field = ''; i++;
+      } else if (ch === '\n' || ch === '\r') {
+        row.push(field.trim()); rows.push(row); row = []; field = '';
+      } else field += ch;
     }
   }
   if (field.length > 0 || row.length > 0) { row.push(field.trim()); rows.push(row); }
@@ -95,6 +97,7 @@ function parseCSV(csvText) {
   }
   return records;
 }
+
 function replaceDivBlocksByClass(html, classRegex, replacer) {
   let out = html, searchPos = 0;
   while (true) {
@@ -118,7 +121,6 @@ function replaceDivBlocksByClass(html, classRegex, replacer) {
   }
   return out;
 }
-
 function toTwitterWidgetUrl(rawUrl) {
   return decodeEntities(String(rawUrl || ''))
     .trim()
@@ -127,7 +129,9 @@ function toTwitterWidgetUrl(rawUrl) {
 
 function renderTweetOutput(attrs, fallbackUrl) {
   const rawUrl = (attrs && attrs.url) || fallbackUrl ||
-    (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+    (attrs && attrs.id
+      ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/')
+      : '');
   const widgetUrl = toTwitterWidgetUrl(rawUrl);
   const cleanText = attrs && attrs.full_text
     ? decodeEntities(String(attrs.full_text)).replace(/<[^>]+>/g, '').trim()
@@ -140,7 +144,9 @@ function renderTweetOutput(attrs, fallbackUrl) {
   const authorName = escapeHtml(decodeEntities(attrs.name || attrs.username || 'X Post'));
   const handle = attrs.username ? `@${escapeHtml(decodeEntities(attrs.username))}` : '';
   const dateStr = attrs.date
-    ? new Date(attrs.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' })
+    ? new Date(attrs.date).toLocaleDateString('en-GB', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      })
     : '';
   const photosHtml = Array.isArray(attrs.photos) && attrs.photos.length > 0
     ? attrs.photos
@@ -150,27 +156,37 @@ function renderTweetOutput(attrs, fallbackUrl) {
     : '';
   let quoteHtml = '';
   if (attrs.quoted_tweet && attrs.quoted_tweet.full_text) {
-    const qName = escapeHtml(decodeEntities(attrs.quoted_tweet.name || attrs.quoted_tweet.username || ''));
-    const qHandle = attrs.quoted_tweet.username ? `@${escapeHtml(decodeEntities(attrs.quoted_tweet.username))}` : '';
+    const qName = escapeHtml(
+      decodeEntities(attrs.quoted_tweet.name || attrs.quoted_tweet.username || '')
+    );
+    const qHandle = attrs.quoted_tweet.username
+      ? `@${escapeHtml(decodeEntities(attrs.quoted_tweet.username))}`
+      : '';
     const qText = escapeHtml(
       decodeEntities(String(attrs.quoted_tweet.full_text)).replace(/<[^>]+>/g, '').trim()
     ).replace(/\n/g, '<br>');
     quoteHtml = [
-      `<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;">`,
-      `<strong>${qName}</strong> <span style="color:var(--muted);font-size:0.88rem;">${qHandle}</span><br>${qText}`,
-      `</blockquote>`
+      `<blockquote style="border-left:3px solid var(--border);`,
+      `padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;">`,
+      `<strong>${qName}</strong> `,
+      `<span style="color:var(--muted);font-size:0.88rem;">${qHandle}</span>`,
+      `<br>${qText}</blockquote>`
     ].join('');
   }
   return [
-    `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
-    `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">`,
-    `<div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div>`,
+    `<div style="border:1px solid var(--border);border-radius:12px;`,
+    `padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
+    `<div style="display:flex;justify-content:space-between;`,
+    `align-items:center;gap:0.75rem;margin-bottom:0.65rem;">`,
+    `<div><strong>${authorName}</strong> `,
+    `<span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div>`,
     `<a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" `,
     `style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div>`,
     `<div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">`,
     `${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>`,
     `${photosHtml}${quoteHtml}`,
-    `<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">${escapeHtml(dateStr)}</div></div>`
+    `<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">`,
+    `${escapeHtml(dateStr)}</div></div>`
   ].join('');
 }
 function sanitizeAndEnhanceHtml(rawHtml) {
@@ -195,9 +211,10 @@ function sanitizeAndEnhanceHtml(rawHtml) {
   }
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   out = out.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '');
+  const junkCls = 'subscription-widget-wrap|subscribe-widget|captioned-button-wrap|post-footer|share-dialog';
   out = replaceDivBlocksByClass(
     out,
-    /<div[^>]*class="[^"]*\b(subscription-widget-wrap|subscribe-widget|captioned-button-wrap|post-footer|share-dialog)\b[^"]*"[^>]*>/i,
+    new RegExp(`<div[^>]*class="[^"]*\\b(${junkCls})\\b[^"]*"[^>]*>`, 'i'),
     () => ''
   );
   out = out.replace(/\sstyle="[^"]*background(?:-color)?\s*:[^"]*"/gi, '');
@@ -216,22 +233,28 @@ function sanitizeAndEnhanceHtml(rawHtml) {
       return renderTweetOutput(null, fallbackUrl);
     }
   );
-  out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\btweet\b[^"]*"[^>]*>/i, (block) => {
-    const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
-    if (attrMatch) {
-      try {
-        const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
-        return renderTweetOutput(attrs, '');
-      } catch (_) {}
+  out = replaceDivBlocksByClass(
+    out,
+    /<div[^>]*class="[^"]*\btweet\b[^"]*"[^>]*>/i,
+    (block) => {
+      const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
+      if (attrMatch) {
+        try {
+          const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
+          return renderTweetOutput(attrs, '');
+        } catch (_) {}
+      }
+      const linkMatch = block.match(/href="(https?:\/\/(?:twitter\.com|x\.com)\/[^"]+)"/i);
+      if (linkMatch) return renderTweetOutput(null, linkMatch.at(1));
+      return block;
     }
-    const linkMatch = block.match(/href="(https?:\/\/(?:twitter\.com|x\.com)\/[^"]+)"/i);
-    if (linkMatch) return renderTweetOutput(null, linkMatch.at(1));
-    return block;
-  });
+  );
   out = out.replace(
     /<blockquote[^>]*class=["'][^"']*twitter-tweet[^"']*["'][^>]*>[\s\S]*?<\/blockquote>/gi,
     (bq) => {
-      const hrefMatch = bq.match(/href=["'](https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"']+)["']/i);
+      const hrefMatch = bq.match(
+        /href=["'](https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"']+)["']/i
+      );
       if (hrefMatch) {
         const widgetUrl = toTwitterWidgetUrl(hrefMatch.at(1));
         return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
@@ -239,48 +262,55 @@ function sanitizeAndEnhanceHtml(rawHtml) {
       return bq;
     }
   );
-  out = out.replace(
-    /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi,
-    (_, hrefUrl, textUrl) => {
-      const widgetUrl = toTwitterWidgetUrl(hrefUrl || textUrl);
-      return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
-    }
+  const bareTwRe = new RegExp(
+    '(?:<div[^>]*class=["\'][^"\']*captioned-image-container[^"\']*["\'][^>]*>\\s*<figure[^>]*>\\s*)?' +
+    '<p[^>]*>\\s*(?:<a[^>]*href=["\']([^"\']+)["\'][^>]*>)?\\s*' +
+    '(https?:\\/\\/(?:www\\.|mobile\\.)?(?:twitter\\.com|x\\.com)\\/[a-zA-Z0-9_]+\\/status\\/\\d+[^\\s<]*)' +
+    '\\s*(?:<\\/a>)?\\s*<\\/p>(?:\\s*<\\/figure>\\s*<\\/div>)?',
+    'gi'
   );
-  out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
-    const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
-    if (attrMatch) {
-      try {
-        const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
-        const videoId = attrs.videoId || attrs.video_id;
-        if (videoId) {
-          const embedSrc = ['https://youtube.com', 'embed', videoId].join('/');
-          return [
-            `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" `,
-            `frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; `,
-            `picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
-          ].join('');
-        }
-      } catch (_) {}
-    }
-    const ytMatch = block.match(
-      /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
-    );
-    if (ytMatch) {
-      const embedSrc = ['https://youtube.com', 'embed', ytMatch.at(1)].join('/');
+  out = out.replace(bareTwRe, (_, hrefUrl, textUrl) => {
+    const widgetUrl = toTwitterWidgetUrl(hrefUrl || textUrl);
+    return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
+  });
+  out = replaceDivBlocksByClass(
+    out,
+    /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i,
+    (block) => {
+      const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
+      let videoId = '';
+      if (attrMatch) {
+        try {
+          const attrs = JSON.parse(decodeEntities(attrMatch.at(2)));
+          videoId = attrs.videoId || attrs.video_id || '';
+        } catch (_) {}
+      }
+      if (!videoId) {
+        const ytMatch = block.match(
+          /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
+        );
+        if (ytMatch) videoId = ytMatch.at(1);
+      }
+      if (!videoId) return block;
+      const embedSrc = ['https://youtube.com', 'embed', videoId].join('/');
       return [
-        `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" `,
-        `frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; `,
-        `picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
+        `<div class="video-embed"><iframe src="${embedSrc}" `,
+        `referrerpolicy="strict-origin-when-cross-origin" frameborder="0" `,
+        `allow="accelerometer; autoplay; clipboard-write; encrypted-media; `,
+        `gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy">`,
+        `</iframe></div>`
       ].join('');
     }
-    return block;
-  });
+  );
   return out;
 }
 async function fetchTextWithRetry(url, retries = 3) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     const res = await fetch(url, {
-      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/json,application/xml;q=0.9,*/*;q=0.8' },
+      headers: {
+        'User-Agent': USER_AGENT,
+        Accept: 'text/html,application/json,application/xml;q=0.9,*/*;q=0.8'
+      },
     });
     if (res.ok) return await res.text();
     if ((res.status === 429 || res.status >= 500) && attempt < retries) {
@@ -327,13 +357,16 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     }
     bodyHtml = pageHtml.slice(contentStart, pos - 6).trim();
   }
-  const idMatch = pageHtml.match(/"post_id"\s*:\s*(\d+)/i) || pageHtml.match(/data-post-id=["'](\d+)["']/i);
+  const idMatch = pageHtml.match(/"post_id"\s*:\s*(\d+)/i)
+    || pageHtml.match(/data-post-id=["'](\d+)["']/i);
   const id = idMatch ? idMatch.at(1) : String(Date.now());
   return { id, slug: fallbackSlug, title, date: pubDate, section, bodyHtml };
 }
 
 (async () => {
-  const postsDir = 'posts', publicDir = 'public', targetPublicPostsDir = path.join(publicDir, 'posts');
+  const postsDir = 'posts';
+  const publicDir = 'public';
+  const targetPublicPostsDir = path.join(publicDir, 'posts');
   if (!fs.existsSync(postsDir)) fs.mkdirSync(postsDir, { recursive: true });
   if (!fs.existsSync(targetPublicPostsDir)) fs.mkdirSync(targetPublicPostsDir, { recursive: true });
 
@@ -352,7 +385,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       if (lastmod) sitemapDates[slug] = lastmod.trim();
     }
   }
-
   const metaBySlug = {};
   if (fs.existsSync('posts.csv')) {
     for (const rec of parseCSV(fs.readFileSync('posts.csv', 'utf-8'))) {
@@ -368,7 +400,9 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   }
 
   const titleCachePath = 'titles-cache.json';
-  const savedTitles = fs.existsSync(titleCachePath) ? JSON.parse(fs.readFileSync(titleCachePath, 'utf-8')) : {};
+  const savedTitles = fs.existsSync(titleCachePath)
+    ? JSON.parse(fs.readFileSync(titleCachePath, 'utf-8'))
+    : {};
   for (const [s, cached] of Object.entries(savedTitles)) {
     const cleanCachedTitle = cached.title ? decodeEntities(cached.title) : '';
     if (cleanCachedTitle) savedTitles[s].title = cleanCachedTitle;
@@ -380,6 +414,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       section: existing.section || normalizeSection(cached.section),
     };
   }
+
   try {
     console.log('Fetching Substack RSS feed...');
     const feedXml = await fetchTextWithRetry([SUBSTACK_BASE, 'feed'].join('/'));
@@ -468,7 +503,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     }
   }
-
   const existingFilesBySlug = {};
   for (const f of fs.readdirSync(postsDir).filter((f) => f.endsWith('.html'))) {
     const s = f.replace(/^\d+\./, '').replace(/\.html$/i, '').toLowerCase();
@@ -494,13 +528,10 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
           fs.writeFileSync(path.join(postsDir, fname), art.bodyHtml, 'utf-8');
           existingFilesBySlug[slug] = fname;
           const existingSec = (metaBySlug[slug] && metaBySlug[slug].section) || art.section;
-          const postDate = art.date ? new Date(art.date) : (sitemapDates[slug] ? new Date(sitemapDates[slug]) : new Date());
-          metaBySlug[slug] = {
-            id: art.id,
-            title: art.title,
-            date: postDate,
-            section: existingSec,
-          };
+          const postDate = art.date
+            ? new Date(art.date)
+            : (sitemapDates[slug] ? new Date(sitemapDates[slug]) : new Date());
+          metaBySlug[slug] = { id: art.id, title: art.title, date: postDate, section: existingSec };
           savedTitles[slug] = { title: art.title, date: postDate, section: existingSec, lastmod: remoteLastMod };
           if (isNew) downloadedCount++;
           else updatedCount++;
@@ -513,31 +544,59 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
   fs.writeFileSync(titleCachePath, JSON.stringify(savedTitles, null, 2), 'utf-8');
   console.log(`New posts downloaded: ${downloadedCount} | Edited posts updated: ${updatedCount}`);
-  const sharedThemeScript = `<script>
-    (function() {
-      const saved = localStorage.getItem('mirror-theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved || (prefersDark ? 'dark' : 'light');
-      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-    })();
-    function toggleTheme() {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const next = isDark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('mirror-theme', next);
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
-    }
-    window.addEventListener('DOMContentLoaded', () => {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      const btn = document.getElementById('themeBtn');
-      if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-      if (isDark) {
-        document.querySelectorAll('blockquote.twitter-tweet').forEach(el => el.setAttribute('data-theme', 'dark'));
-      }
-    });
-  </script>`;
 
+  const sharedThemeScript = [
+    '<script>',
+    '(function(){',
+    '  var s=localStorage.getItem("mirror-theme");',
+    '  var d=window.matchMedia("(prefers-color-scheme: dark)").matches;',
+    '  if((s||(d?"dark":"light"))==="dark")document.documentElement.setAttribute("data-theme","dark");',
+    '})();',
+    'function toggleTheme(){',
+    '  var isD=document.documentElement.getAttribute("data-theme")==="dark";',
+    '  var n=isD?"light":"dark";',
+    '  document.documentElement.setAttribute("data-theme",n);',
+    '  localStorage.setItem("mirror-theme",n);',
+    '  var b=document.getElementById("themeBtn");',
+    '  if(b)b.textContent=n==="dark"?"☀️ Light":"🌙 Dark";',
+    '}',
+    'window.addEventListener("DOMContentLoaded",function(){',
+    '  var isD=document.documentElement.getAttribute("data-theme")==="dark";',
+    '  var b=document.getElementById("themeBtn");',
+    '  if(b)b.textContent=isD?"☀️ Light":"🌙 Dark";',
+    '});',
+    '</script>'
+  ].join('\n');
+
+  const tweetScript = [
+    '<script>(function(){',
+    'var h="https://"+["api","fxtwitter","com"].join(".");',
+    'var v="https://"+["api","vxtwitter","com"].join(".");',
+    'var p="https://"+["publish","twitter","com"].join(".");',
+    'var tw="https://"+["twitter","com"].join(".");',
+    'function e(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}',
+    'function draw(bq,u,t){',
+    '  var d=document.createElement("div");',
+    '  d.style.cssText="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;";',
+    '  var ph=(t.photos||[]).map(function(x){return \'<img src="\'+e(x)+\'" style="max-width:100%;border-radius:6px;margin:0.85rem auto;display:block;">\';}).join("");',
+    '  var qt=t.quote?\'<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>\'+e(t.quote.name)+\'</strong> <span style="color:var(--muted);font-size:0.88rem;">@\'+e(t.quote.user)+\'</span><br>\'+e(t.quote.text).replace(/\\n/g,"<br>")+\'</blockquote>\':"";',
+    '  d.innerHTML=\'<div style="display:flex;justify-content:space-between;margin-bottom:0.65rem;"><div><strong>\'+e(t.name)+\'</strong> <span style="color:var(--muted);font-size:0.9rem;">@\'+e(t.user)+\'</span></div><a href="\'+e(u)+\'" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">\'+e(t.text).replace(/\\n/g,"<br>")+\'</div>\'+ph+qt+\'<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">\'+e(t.date)+\'</div>\';',
+    '  bq.replaceWith(d);',
+    '}',
+    'function jsonp(bq,u,usr,id){',
+    '  var cb="tw_"+id+"_"+Math.floor(Math.random()*99999);',
+    '  window[cb]=function(res){delete window[cb];if(!res||!res.html)return;var div=document.createElement("div");div.innerHTML=res.html;var para=div.querySelector("p");var txt=para?para.innerText:"";var hm=(res.author_url||"").match(/\\/([^\\/?#]+)$/);if(txt)draw(bq,u,{text:txt,name:res.author_name||usr,user:hm?hm[1]:usr,date:"",photos:[],quote:null});};',
+    '  var sc=document.createElement("script");sc.src=p+"/oembed?omit_script=true&url="+encodeURIComponent(tw+"/"+usr+"/status/"+id)+"&callback="+cb;document.body.appendChild(sc);',
+    '}',
+    'document.querySelectorAll("blockquote.twitter-tweet a").forEach(async function(a){',
+    '  var bq=a.closest("blockquote"),u=a.href,m=u.match(/(?:twitter\\.com|x\\.com)\\/([a-zA-Z0-9_]+)\\/status\\/(\\d+)/i);',
+    '  if(!bq||!m)return;var usr=m[1],id=m[2];',
+    '  try{var r=await fetch([h,usr,"status",id].join("/"));if(r.ok){var j=await r.json(),x=j&&j.tweet;if(x&&x.text){draw(bq,u,{text:x.text,name:(x.author&&x.author.name)||usr,user:(x.author&&x.author.screen_name)||usr,date:x.created_at?new Date(x.created_at).toLocaleDateString("en-GB",{year:"numeric",month:"short",day:"numeric"}):"",photos:x.media&&x.media.photos?x.media.photos.map(function(k){return k.url;}).filter(Boolean):[],quote:x.quote&&x.quote.text?{text:x.quote.text,name:x.quote.author&&x.quote.author.name,user:x.quote.author&&x.quote.author.screen_name}:null});return;}}}catch(_){}',
+    '  try{var r2=await fetch([v,usr,"status",id].join("/"));if(r2.ok){var x2=await r2.json();if(x2&&x2.text){draw(bq,u,{text:x2.text,name:x2.user_name||usr,user:x2.user_screen_name||usr,date:x2.date||"",photos:Array.isArray(x2.mediaURLs)?x2.mediaURLs.filter(function(k){return /\\.(jpg|jpeg|png|webp)/i.test(k);}):[],quote:x2.qrt&&x2.qrt.text?{text:x2.qrt.text,name:x2.qrt.user_name,user:x2.qrt.user_screen_name}:null});return;}}}catch(_){}',
+    '  jsonp(bq,u,usr,id);',
+    '});',
+    '})();</script>'
+  ].join('\n');
   const verifiedPosts = [];
   for (const slug of publishedSlugs) {
     const file = existingFilesBySlug[slug];
@@ -554,50 +613,34 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const section = normalizeSection(meta.section);
     const srcLink = [SUBSTACK_BASE, 'p', slug].join('/');
     const aboutLink = [SUBSTACK_BASE, 'about'].join('/');
-    const twitterWidgetsUrl = ['https://twitter.com', 'widgets.js'].join('/');
-    const displayDate = pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
-    const pillHtml = section ? `<div class="section-pill">${escapeHtml(section)}</div>` : '';
+    const displayDate = pubDate.toLocaleDateString('en-GB', {
+      year: 'numeric', month: 'long', day: 'numeric'
+    });
+    const pillHtml = section
+      ? `<div class="section-pill">${escapeHtml(section)}</div>`
+      : '';
 
     const postPageHtml = [
       `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
       `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
       `<meta name="referrer" content="strict-origin-when-cross-origin">`,
-      `<title>${escapeHtml(title)} – The Mirror</title>${sharedThemeScript}<style>`,
-      `:root { --bg: #ffffff; --text: #1c1c1e; --heading: #000000; --muted: #636366; --border: #e5e5ea; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; --quote-text: #48484a; }`,
-      `[data-theme="dark"] { --bg: #121214; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; --quote-text: #aeaeb2; }`,
-      `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.75; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
-      `.archive-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2.5rem; font-size: 0.95rem; font-weight: 500; gap: 1rem; flex-wrap: wrap; }`,
-      `.archive-header a, .post-meta a, .post-body a { color: var(--accent); text-decoration: none; }`,
-      `.archive-header a:hover, .post-meta a:hover, .post-body a:hover { text-decoration: underline; }`,
-      `.header-right { display: flex; align-items: center; gap: 1rem; }`,
-      `.theme-btn { background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }`,
-      `.section-pill { display: inline-block; background: var(--pill-bg); color: var(--pill-text); font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; margin-bottom: 0.75rem; text-transform: uppercase; }`,
-      `.post-title { font-size: 2.4rem; font-weight: 700; line-height: 1.18; margin: 0 0 0.75rem; color: var(--heading); }`,
-      `.post-meta { font-size: 0.95rem; color: var(--muted); margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }`,
-      `.post-body, .post-body div:not(.video-embed), .post-body section { background-color: transparent !important; color: inherit !important; }`,
-      `.post-body img, .post-body video, .post-body figure { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 1.75rem auto; }`,
-      `.post-body p { margin-bottom: 1.4rem; font-size: 1.1rem; }`,
-      `.post-body blockquote { border-left: 3px solid var(--heading); padding-left: 1.25rem; margin: 2rem 0; font-style: italic; color: var(--quote-text); }`,
-      `.post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }`,
-      `.video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }`,
-      `.video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }`,
-      `.twitter-tweet { margin: 2rem auto !important; }`,
-      `</style></head><body>`,
+      `<title>${escapeHtml(title)} – The Mirror</title>${sharedThemeScript}`,
+      `<style>${postCss}</style></head><body>`,
       `<div class="archive-header"><a href="/">← Back to Full Archive</a>`,
       `<div class="header-right"><a href="${aboutLink}" target="_blank">About</a>`,
       `<a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a>`,
-      `<button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>`,
-      `${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1>`,
+      `<button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button>`,
+      `</div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1>`,
       `<div class="post-meta">Published on ${escapeHtml(displayDate)} · `,
       `<a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div>`,
       `<article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article>`,
-      `<script async src="${twitterWidgetsUrl}" charset="utf-8" `,
-      `onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script>`,
-      `</body></html>`
+      `${tweetHydrateScript}</body></html>`
     ].join('');
 
     fs.writeFileSync(path.join(targetPublicPostsDir, file), postPageHtml, 'utf-8');
-    verifiedPosts.push({ file, title, section, timestamp: pubDate.getTime(), displayDate });
+    verifiedPosts.push({
+      file, title, section, timestamp: pubDate.getTime(), displayDate
+    });
   }
   verifiedPosts.sort((a, b) => b.timestamp - a.timestamp);
   if (verifiedPosts.length === 0) throw new Error('Aborting build: 0 valid posts compiled.');
@@ -614,58 +657,73 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   ];
 
   const sectionTabsHtml = [
-    `<button class="sec-tab active" data-sec="" onclick="selectSection(this, '')">All Sections (${verifiedPosts.length})</button>`,
+    `<button class="sec-tab active" data-sec="" onclick="selectSection(this, '')">` +
+      `All Sections (${verifiedPosts.length})</button>`,
     ...orderedSections.map(
       (s) =>
-        `<button class="sec-tab" data-sec="${escapeHtml(s)}" onclick="selectSection(this, '${escapeHtml(s).replace(/'/g, "\\'")}')">${escapeHtml(s)} (${sectionCounts[s]})</button>`
+        `<button class="sec-tab" data-sec="${escapeHtml(s)}" ` +
+        `onclick="selectSection(this, '${escapeHtml(s).replace(/'/g, "\\'")}')">` +
+        `${escapeHtml(s)} (${sectionCounts[s]})</button>`
     ),
   ].join('');
 
   const postCardsHtml = verifiedPosts
     .map(
       (p) =>
-        `<div class="post" data-section="${escapeHtml(p.section)}" data-title="${escapeHtml(p.title.toLowerCase())}"><div class="card-meta"><span class="date">${escapeHtml(p.displayDate)}</span>${p.section ? `<span class="badge">${escapeHtml(p.section)}</span>` : ''}</div><h2><a href="/posts/${encodeURIComponent(p.file)}">${escapeHtml(p.title)}</a></h2></div>`
+        `<div class="post" data-section="${escapeHtml(p.section)}" ` +
+        `data-title="${escapeHtml(p.title.toLowerCase())}">` +
+        `<div class="card-meta"><span class="date">${escapeHtml(p.displayDate)}</span>` +
+        `${p.section ? `<span class="badge">${escapeHtml(p.section)}</span>` : ''}` +
+        `</div><h2><a href="/posts/${encodeURIComponent(p.file)}">` +
+        `${escapeHtml(p.title)}</a></h2></div>`
     )
     .join('\n');
 
   const aboutUrl = [SUBSTACK_BASE, 'about'].join('/');
-  const qBadge = '<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;display:inline-block;" aria-label="Q"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2"/><text x="12" y="15.8" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="13.5" font-weight="700" fill="currentColor">Q</text></svg>';
+  const qBadge = '<svg width="14" height="14" viewBox="0 0 24 24" ' +
+    'style="vertical-align:-2px;display:inline-block;" aria-label="Q">' +
+    '<circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2"/>' +
+    '<text x="12" y="15.8" text-anchor="middle" ' +
+    'font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="13.5" ' +
+    'font-weight="700" fill="currentColor">Q</text></svg>';
+  const idxCss = [
+    ':root{--bg:#fafafa;--card:#fff;--text:#151515;--heading:#000;--muted:#666;--border:#e5e5e5;--input-border:#d1d1d6;--pill-bg:#f2f2f7;--pill-text:#3a3a3c;--accent:#0066cc;}',
+    '[data-theme="dark"]{--bg:#121214;--card:#1c1c1e;--text:#e5e5ea;--heading:#fff;--muted:#98989d;--border:#2c2c2e;--input-border:#3a3a3c;--pill-bg:#2c2c2e;--pill-text:#d1d1d6;--accent:#4da3ff;}',
+    'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:720px;margin:3rem auto;padding:0 1.5rem;line-height:1.6;color:var(--text);background:var(--bg);transition:background 0.2s,color 0.2s;}',
+    '.top-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:0.4rem;flex-wrap:wrap;}',
+    'h1{font-size:2.5rem;font-weight:700;margin:0;color:var(--heading);}',
+    '.nav-actions{display:flex;gap:0.5rem;align-items:center;margin-top:0.4rem;}',
+    '.nav-btn{background:var(--card);color:var(--text);border:1px solid var(--input-border);padding:0.45rem 0.85rem;border-radius:999px;font-size:0.88rem;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:0.3rem;}',
+    '.nav-btn:hover{border-color:var(--accent);color:var(--accent);}',
+    '.subtitle{color:var(--muted);font-size:1.05rem;margin-bottom:1.25rem;}',
+    '.subtitle a{color:var(--accent);text-decoration:none;}',
+    '.subtitle a:hover{text-decoration:underline;}',
+    '.about-drawer{display:none;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.5rem 1.75rem;margin-bottom:1.75rem;line-height:1.7;}',
+    '.about-drawer.open{display:block;}',
+    '.about-footer{margin-top:1.1rem;padding-top:0.9rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;font-size:0.9rem;}',
+    '.about-footer a{color:var(--accent);font-weight:600;text-decoration:none;}',
+    '.section-tabs{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}',
+    '.sec-tab{background:var(--card);color:var(--text);border:1px solid var(--input-border);padding:0.4rem 0.85rem;border-radius:999px;font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.15s;}',
+    '.sec-tab:hover{border-color:var(--accent);color:var(--accent);}',
+    '.sec-tab.active{background:var(--accent);color:#fff;border-color:var(--accent);}',
+    '.controls{display:flex;gap:0.75rem;margin-bottom:1.25rem;}',
+    '.controls input{flex:1;padding:0.65rem 0.9rem;border:1px solid var(--input-border);border-radius:8px;font-size:0.95rem;background:var(--card);color:var(--text);}',
+    '.count{font-size:0.9rem;color:var(--muted);margin-bottom:1.5rem;font-weight:500;}',
+    '.post{margin-bottom:1.25rem;background:var(--card);padding:1.5rem 1.75rem;border:1px solid var(--border);border-radius:8px;}',
+    '.card-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;}',
+    '.date{color:var(--muted);font-size:0.88rem;}',
+    '.badge{background:var(--pill-bg);color:var(--pill-text);font-size:0.75rem;font-weight:600;padding:0.15rem 0.55rem;border-radius:999px;}',
+    '.post h2{margin:0;font-size:1.3rem;}',
+    '.post h2 a{color:var(--heading);text-decoration:none;font-weight:700;}',
+    '.post h2 a:hover{color:var(--accent);}',
+    '.footer{margin-top:4rem;color:var(--muted);font-size:0.85rem;border-top:1px solid var(--border);padding-top:1.5rem;text-align:center;}'
+  ].join('');
 
   const indexHtml = [
     `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
     `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
-    `<title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}<style>`,
-    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5e5; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
-    `[data-theme="dark"] { --bg: #121214; --card: #1c1c1e; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --input-border: #3a3a3c; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; }`,
-    `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
-    `.top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem; flex-wrap: wrap; }`,
-    `h1 { font-size: 2.5rem; font-weight: 700; margin: 0; color: var(--heading); }`,
-    `.nav-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; }`,
-    `.nav-btn { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }`,
-    `.nav-btn:hover { border-color: var(--accent); color: var(--accent); }`,
-    `.subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.25rem; }`,
-    `.subtitle a { color: var(--accent); text-decoration: none; }`,
-    `.subtitle a:hover { text-decoration: underline; }`,
-    `.about-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.75rem; margin-bottom: 1.75rem; line-height: 1.7; }`,
-    `.about-drawer.open { display: block; }`,
-    `.about-footer { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.9rem; }`,
-    `.about-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }`,
-    `.section-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }`,
-    `.sec-tab { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }`,
-    `.sec-tab:hover { border-color: var(--accent); color: var(--accent); }`,
-    `.sec-tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }`,
-    `.controls { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }`,
-    `.controls input { flex: 1; padding: 0.65rem 0.9rem; border: 1px solid var(--input-border); border-radius: 8px; font-size: 0.95rem; background: var(--card); color: var(--text); }`,
-    `.count { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; font-weight: 500; }`,
-    `.post { margin-bottom: 1.25rem; background: var(--card); padding: 1.5rem 1.75rem; border: 1px solid var(--border); border-radius: 8px; }`,
-    `.card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }`,
-    `.date { color: var(--muted); font-size: 0.88rem; }`,
-    `.badge { background: var(--pill-bg); color: var(--pill-text); font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; }`,
-    `.post h2 { margin: 0; font-size: 1.3rem; }`,
-    `.post h2 a { color: var(--heading); text-decoration: none; font-weight: 700; }`,
-    `.post h2 a:hover { color: var(--accent); }`,
-    `.footer { margin-top: 4rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center; }`,
-    `</style></head><body>`,
+    `<title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}`,
+    `<style>${idxCss}</style></head><body>`,
     `<div class="top-bar"><h1>The Mirror</h1><div class="nav-actions">`,
     `<button class="nav-btn" onclick="toggleAbout()">About</button>`,
     `<a class="nav-btn" href="${aboutUrl}" target="_blank">Substack ↗</a>`,
@@ -680,10 +738,10 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     `<div id="postList">${postCardsHtml}</div>`,
     `<p class="footer">Last updated: ${new Date().toUTCString()}<br>Powered by GitHub Actions + Cloudflare Pages</p>`,
     `<script>`,
-    `let activeSection = '';`,
-    `function toggleAbout() { document.getElementById('aboutDrawer').classList.toggle('open'); }`,
-    `function selectSection(btn, sec) { activeSection = sec; document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); filterPosts(); }`,
-    `function filterPosts() { const q = document.getElementById('searchInput').value.toLowerCase().trim(); const cards = document.querySelectorAll('#postList .post'); let v = 0; cards.forEach(c => { const s = (!q || c.dataset.title.includes(q)) && (!activeSection || c.dataset.section === activeSection); c.style.display = s ? '' : 'none'; if (s) v++; }); const label = activeSection ? ' in ' + activeSection : ''; document.getElementById('postCount').textContent = 'Showing ' + v + ' of ' + cards.length + ' posts' + label + ' (newest first)'; }`,
+    `let activeSection='';`,
+    `function toggleAbout(){document.getElementById('aboutDrawer').classList.toggle('open');}`,
+    `function selectSection(btn,sec){activeSection=sec;document.querySelectorAll('.sec-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');filterPosts();}`,
+    `function filterPosts(){const q=document.getElementById('searchInput').value.toLowerCase().trim();const cards=document.querySelectorAll('#postList .post');let v=0;cards.forEach(c=>{const s=(!q||c.dataset.title.includes(q))&&(!activeSection||c.dataset.section===activeSection);c.style.display=s?'':'none';if(s)v++;});const label=activeSection?' in '+activeSection:'';document.getElementById('postCount').textContent='Showing '+v+' of '+cards.length+' posts'+label+' (newest first)';}`,
     `</script></body></html>`
   ].join('\n');
   const MIRROR_PUBLIC_URL = 'https://iq2qq.com';
@@ -703,12 +761,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const raw = fs.readFileSync(path.join(postsDir, p.file), 'utf-8');
     const cleanText = htmlToCleanText(sanitizeAndEnhanceHtml(raw));
     const firstPara = cleanText.split('\n\n').find((line) => line.length > 40) || cleanText;
-    const excerpt = firstPara.slice(0, 220).replace(/\s+/g, ' ').trim() + (firstPara.length > 220 ? '...' : '');
+    const excerpt = firstPara.slice(0, 220).replace(/\s+/g, ' ').trim() +
+      (firstPara.length > 220 ? '...' : '');
     return { ...p, cleanText, excerpt };
   });
 
   const uncategorizedPosts = postsWithText.filter((p) => !p.section);
-
   const llmsLines = [
     '# The Mirror – Complete Static Archive',
     '',
@@ -766,4 +824,5 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
   console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
+
 
