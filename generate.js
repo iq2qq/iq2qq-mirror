@@ -126,6 +126,45 @@ function toTwitterWidgetUrl(rawUrl) {
     .trim()
     .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
 }
+const tweetCache = new Map();
+async function fetchTweetAttrs(tweetUrl) {
+  const idMatch = String(tweetUrl || '').match(/\/status\/(\d+)/i);
+  if (!idMatch) return null;
+  const tweetId = idMatch[1];
+  if (tweetCache.has(tweetId)) return tweetCache.get(tweetId);
+  try {
+    const apiUrl = `https://twimg.com{tweetId}&lang=en&token=x`;
+    const res = await fetch(apiUrl, { headers: { 'User-Agent': USER_AGENT } });
+    if (!res.ok) { tweetCache.set(tweetId, null); return null; }
+    const data = await res.json();
+    if (!data || !data.text) { tweetCache.set(tweetId, null); return null; }
+    const attrs = {
+      id: tweetId,
+      url: tweetUrl,
+      full_text: data.text,
+      name: data.user && data.user.name ? data.user.name : '',
+      username: data.user && data.user.screen_name ? data.user.screen_name : '',
+      date: data.created_at || '',
+      photos: Array.isArray(data.mediaDetails)
+        ? data.mediaDetails
+            .filter((m) => m.type === 'photo' && m.media_url_https)
+            .map((m) => ({ img_url: m.media_url_https }))
+        : [],
+      quoted_tweet: data.quoted_tweet && data.quoted_tweet.text
+        ? {
+            full_text: data.quoted_tweet.text,
+            name: data.quoted_tweet.user && data.quoted_tweet.user.name ? data.quoted_tweet.user.name : '',
+            username: data.quoted_tweet.user && data.quoted_tweet.user.screen_name ? data.quoted_tweet.user.screen_name : '',
+          }
+        : null,
+    };
+    tweetCache.set(tweetId, attrs);
+    return attrs;
+  } catch (_) {
+    tweetCache.set(tweetId, null);
+    return null;
+  }
+}
 
 function renderTweetOutput(attrs, fallbackUrl) {
   const rawUrl = (attrs && attrs.url) || fallbackUrl || (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
