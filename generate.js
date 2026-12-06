@@ -49,7 +49,6 @@ function normalizeSection(raw) {
   );
   return match ? match.name : s;
 }
-
 function parseCSV(csvText) {
   const rows = [];
   let row = [], field = '', inQuotes = false;
@@ -69,7 +68,6 @@ function parseCSV(csvText) {
   }
   if (field.length > 0 || row.length > 0) { row.push(field.trim()); rows.push(row); }
   if (rows.length < 2) return [];
-
   const headers = rows.at(0).map((h) => h.toLowerCase());
   const idIdx = headers.findIndex((h) => h === 'post_id' || h.includes('id'));
   const titleIdx = headers.findIndex((h) => h === 'title' || h.includes('title'));
@@ -77,7 +75,6 @@ function parseCSV(csvText) {
   const slugIdx = headers.findIndex((h) => h === 'slug' || h.includes('slug'));
   const sectionIdx = headers.findIndex((h) => h.includes('section'));
   const pubIdx = headers.findIndex((h) => h === 'is_published');
-
   const records = [];
   for (let i = 1; i < rows.length; i++) {
     const r = rows.at(i);
@@ -126,6 +123,7 @@ function toTwitterWidgetUrl(rawUrl) {
     .trim()
     .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
 }
+
 const tweetCache = new Map();
 async function fetchTweetAttrs(tweetUrl) {
   const idMatch = String(tweetUrl || '').match(/\/status\/(\d+)/i);
@@ -167,18 +165,17 @@ async function fetchTweetAttrs(tweetUrl) {
 }
 
 function renderTweetOutput(attrs, fallbackUrl) {
-  const rawUrl = (attrs && attrs.url) || fallbackUrl || (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
+  const rawUrl = (attrs && attrs.url) || fallbackUrl ||
+    (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
   const widgetUrl = toTwitterWidgetUrl(rawUrl);
   const cleanText = attrs && attrs.full_text
     ? decodeEntities(String(attrs.full_text)).replace(/<[^>]+>/g, '').trim()
     : '';
-
   if (!cleanText) {
     return widgetUrl
       ? `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`
       : '';
   }
-
   const authorName = escapeHtml(decodeEntities(attrs.name || attrs.username || 'X Post'));
   const handle = attrs.username ? `@${escapeHtml(decodeEntities(attrs.username))}` : '';
   const dateStr = attrs.date
@@ -194,24 +191,29 @@ function renderTweetOutput(attrs, fallbackUrl) {
   if (attrs.quoted_tweet && attrs.quoted_tweet.full_text) {
     const qName = escapeHtml(decodeEntities(attrs.quoted_tweet.name || attrs.quoted_tweet.username || ''));
     const qHandle = attrs.quoted_tweet.username ? `@${escapeHtml(decodeEntities(attrs.quoted_tweet.username))}` : '';
-    const qText = escapeHtml(decodeEntities(String(attrs.quoted_tweet.full_text)).replace(/<[^>]+>/g, '').trim()).replace(/\n/g, '<br>');
-    quoteHtml = `<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>${qName}</strong> <span style="color:var(--muted);font-size:0.88rem;">${qHandle}</span><br>${qText}</blockquote>`;
+    const qText = escapeHtml(
+      decodeEntities(String(attrs.quoted_tweet.full_text)).replace(/<[^>]+>/g, '').trim()
+    ).replace(/\n/g, '<br>');
+    quoteHtml = [
+      `<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;">`,
+      `<strong>${qName}</strong> <span style="color:var(--muted);font-size:0.88rem;">${qHandle}</span><br>${qText}`,
+      `</blockquote>`
+    ].join('');
   }
-  return `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div><a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>${photosHtml}${quoteHtml}<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">${escapeHtml(dateStr)}</div></div>`;
+  return [
+    `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">`,
+    `<div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div>`,
+    `<a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" `,
+    `style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div>`,
+    `<div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">`,
+    `${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>`,
+    `${photosHtml}${quoteHtml}`,
+    `<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">${escapeHtml(dateStr)}</div></div>`
+  ].join('');
 }
-    let hydratedHtml = rawHtml;
-    const bareTweetRegex = /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi;
-    const tweetMatches = [...hydratedHtml.matchAll(bareTweetRegex)];
-    for (const m of tweetMatches) {
-      const tweetUrl = decodeEntities(m[1] || m[2]).trim();
-      const attrs = await fetchTweetAttrs(tweetUrl);
-      const cardHtml = renderTweetOutput(attrs, tweetUrl);
-      hydratedHtml = hydratedHtml.replace(m[0], cardHtml);
-    }
-
-function sanitizeAndEnhanceHtml(hydratedrawHtml) {
+function sanitizeAndEnhanceHtml(rawHtml) {
   let out = String(rawHtml || '');
-
   const bodyMarker = out.indexOf('class="body markup"');
   if (bodyMarker !== -1) {
     const startTag = out.lastIndexOf('<div', bodyMarker);
@@ -230,18 +232,14 @@ function sanitizeAndEnhanceHtml(hydratedrawHtml) {
     const bodyMatch = out.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
     if (bodyMatch) out = bodyMatch.at(1);
   }
-
   out = out.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
   out = out.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '');
-
   out = replaceDivBlocksByClass(
     out,
     /<div[^>]*class="[^"]*\b(subscription-widget-wrap|subscribe-widget|captioned-button-wrap|post-footer|share-dialog)\b[^"]*"[^>]*>/i,
     () => ''
   );
-
   out = out.replace(/\sstyle="[^"]*background(?:-color)?\s*:[^"]*"/gi, '');
-
   out = out.replace(
     /<a\b[^>]*data-component-name=["']Twitter2ToDOM["'][^>]*>(?:[\s\S]*?<\/blockquote>\s*<\/a>|[\s\S]*?<\/a>)/gi,
     (anchorBlock) => {
@@ -257,7 +255,6 @@ function sanitizeAndEnhanceHtml(hydratedrawHtml) {
       return renderTweetOutput(null, fallbackUrl);
     }
   );
-
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\btweet\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
     if (attrMatch) {
@@ -270,7 +267,6 @@ function sanitizeAndEnhanceHtml(hydratedrawHtml) {
     if (linkMatch) return renderTweetOutput(null, linkMatch.at(1));
     return block;
   });
-
   out = out.replace(
     /<blockquote[^>]*class=["'][^"']*twitter-tweet[^"']*["'][^>]*>[\s\S]*?<\/blockquote>/gi,
     (bq) => {
@@ -282,14 +278,6 @@ function sanitizeAndEnhanceHtml(hydratedrawHtml) {
       return bq;
     }
   );
-  out = out.replace(
-    /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi,
-    (_, hrefUrl, textUrl) => {
-      const widgetUrl = toTwitterWidgetUrl(hrefUrl || textUrl);
-      return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
-    }
-  );
-
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
     if (attrMatch) {
@@ -298,21 +286,29 @@ function sanitizeAndEnhanceHtml(hydratedrawHtml) {
         const videoId = attrs.videoId || attrs.video_id;
         if (videoId) {
           const embedSrc = ['https://youtube.com', 'embed', videoId].join('/');
-          return `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
+          return [
+            `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" `,
+            `frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; `,
+            `picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
+          ].join('');
         }
       } catch (_) {}
     }
-    const ytMatch = block.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
+    const ytMatch = block.match(
+      /(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i
+    );
     if (ytMatch) {
       const embedSrc = ['https://youtube.com', 'embed', ytMatch.at(1)].join('/');
-      return `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`;
+      return [
+        `<div class="video-embed"><iframe src="${embedSrc}" referrerpolicy="strict-origin-when-cross-origin" `,
+        `frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; `,
+        `picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe></div>`
+      ].join('');
     }
     return block;
   });
-
   return out;
 }
-
 async function fetchTextWithRetry(url, retries = 3) {
   for (let attempt = 1; attempt <= retries; attempt++) {
     const res = await fetch(url, {
@@ -342,15 +338,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const ogTitle = pageHtml.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
     || pageHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
   if (ogTitle) title = decodeEntities(ogTitle.at(1)).replace(/\s*-\s*by\s+.*$/i, '').trim();
-
   let pubDate = '';
   const timeMatch = pageHtml.match(/<meta[^>]+property=["']article:published_time["'][^>]+content=["']([^"']+)["']/i)
     || pageHtml.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']article:published_time["']/i)
     || pageHtml.match(/"datePublished"\s*:\s*"([^"]+)"/i);
   if (timeMatch) pubDate = timeMatch.at(1).trim();
-
   const section = extractSectionFromPageHtml(pageHtml);
-
   let bodyHtml = '';
   const bodyMarker = pageHtml.indexOf('class="body markup"');
   if (bodyMarker !== -1) {
@@ -366,11 +359,11 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     }
     bodyHtml = pageHtml.slice(contentStart, pos - 6).trim();
   }
-
   const idMatch = pageHtml.match(/"post_id"\s*:\s*(\d+)/i) || pageHtml.match(/data-post-id=["'](\d+)["']/i);
   const id = idMatch ? idMatch.at(1) : String(Date.now());
   return { id, slug: fallbackSlug, title, date: pubDate, section, bodyHtml };
 }
+
 (async () => {
   const postsDir = 'posts', publicDir = 'public', targetPublicPostsDir = path.join(publicDir, 'posts');
   if (!fs.existsSync(postsDir)) fs.mkdirSync(postsDir, { recursive: true });
@@ -381,7 +374,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const urlBlocks = sitemapXml.match(/<url>[\s\S]*?<\/url>/gi) || [];
   const publishedSlugs = new Set();
   const sitemapDates = {};
-
   for (const block of urlBlocks) {
     const loc = (block.match(/<loc>(.*?)<\/loc>/i) || []).at(1) || '';
     const lastmod = (block.match(/<lastmod>(.*?)<\/lastmod>/i) || []).at(1) || '';
@@ -392,7 +384,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       if (lastmod) sitemapDates[slug] = lastmod.trim();
     }
   }
-
   const metaBySlug = {};
   if (fs.existsSync('posts.csv')) {
     for (const rec of parseCSV(fs.readFileSync('posts.csv', 'utf-8'))) {
@@ -428,7 +419,10 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     for (const item of items) {
       const link = (item.match(/<link>(.*?)<\/link>/i) || []).at(1) || '';
       const pMatch = link.match(/\/p\/([^/?#<]+)/i);
-      const rawTitle = (item.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/i) || item.match(/<title>([\s\S]*?)<\/title>/i) || []).at(1) || '';
+      const rawTitle = (
+        item.match(/<title><!\[CDATA\[([\s\S]*?)\]\]><\/title>/i) ||
+        item.match(/<title>([\s\S]*?)<\/title>/i) || []
+      ).at(1) || '';
       const pubStr = (item.match(/<pubDate>(.*?)<\/pubDate>/i) || []).at(1) || '';
       if (pMatch && rawTitle) {
         const s = decodeURIComponent(pMatch.at(1)).toLowerCase();
@@ -440,7 +434,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
           date: existing.date || (pubStr ? new Date(pubStr) : null),
           section: existing.section || '',
         };
-        savedTitles[s] = { ...savedTitles[s], title: fullTitle, date: metaBySlug[s].date, section: metaBySlug[s].section };
+        savedTitles[s] = {
+          ...savedTitles[s],
+          title: fullTitle,
+          date: metaBySlug[s].date,
+          section: metaBySlug[s].section
+        };
       }
     }
   } catch (err) {
@@ -462,14 +461,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
         const jsonText = await fetchTextWithRetry(apiUrl);
         const posts = JSON.parse(jsonText);
         if (!Array.isArray(posts) || posts.length === 0) break;
-
         for (const p of posts) {
           if (!p.slug) continue;
           const apiSecSlug = String(p.section_slug || (p.section && p.section.slug) || '').toLowerCase();
           const apiSecName = String(p.section_name || (p.section && p.section.name) || '').toLowerCase();
           if (!apiSecSlug && !apiSecName) continue;
           if (apiSecSlug && apiSecSlug !== sec.slug.toLowerCase() && apiSecName !== sec.name.toLowerCase()) continue;
-
           const pSlug = String(p.slug).toLowerCase();
           const existing = metaBySlug[pSlug] || {};
           metaBySlug[pSlug] = {
@@ -485,7 +482,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
             section: sec.name,
           };
         }
-
         if (posts.length < limit) break;
         offset += limit;
         await sleep(300);
@@ -518,7 +514,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const cachedLastMod = (savedTitles[slug] && savedTitles[slug].lastmod) || '';
     const isNew = !existingFile;
     const isEdited = existingFile && remoteLastMod && remoteLastMod !== cachedLastMod;
-
     if (isNew || isEdited) {
       console.log(`${isNew ? 'Downloading new post' : 'Updating edited post'}: ${slug}`);
       await sleep(1000);
@@ -574,6 +569,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     });
   </script>`;
+
   const verifiedPosts = [];
   for (const slug of publishedSlugs) {
     const file = existingFilesBySlug[slug];
@@ -581,14 +577,12 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const filePath = path.join(postsDir, file);
     const rawHtml = fs.readFileSync(filePath, 'utf-8');
     if (!rawHtml || !rawHtml.trim()) continue;
-
     const meta = metaBySlug[slug] || {};
-    const title = decodeEntities((meta.title || '').trim()) || slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ').trim();
+    const title = decodeEntities((meta.title || '').trim()) ||
+      slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ').trim();
     if (!title) continue;
-
     let pubDate = meta.date || (sitemapDates[slug] ? new Date(sitemapDates[slug]) : null);
     if (!pubDate || isNaN(pubDate.getTime())) pubDate = fs.statSync(filePath).mtime;
-
     const section = normalizeSection(meta.section);
     const srcLink = [SUBSTACK_BASE, 'p', slug].join('/');
     const aboutLink = [SUBSTACK_BASE, 'about'].join('/');
@@ -596,27 +590,53 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const displayDate = pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
     const pillHtml = section ? `<div class="section-pill">${escapeHtml(section)}</div>` : '';
 
-    const postPageHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="referrer" content="strict-origin-when-cross-origin"><title>${escapeHtml(title)} – The Mirror</title>${sharedThemeScript}<style>
-  :root { --bg: #ffffff; --text: #1c1c1e; --heading: #000000; --muted: #636366; --border: #e5e5ea; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; --quote-text: #48484a; }
-  [data-theme="dark"] { --bg: #121214; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; --quote-text: #aeaeb2; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.75; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }
-  .archive-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2.5rem; font-size: 0.95rem; font-weight: 500; gap: 1rem; flex-wrap: wrap; }
-  .archive-header a, .post-meta a, .post-body a { color: var(--accent); text-decoration: none; }
-  .archive-header a:hover, .post-meta a:hover, .post-body a:hover { text-decoration: underline; }
-  .header-right { display: flex; align-items: center; gap: 1rem; }
-  .theme-btn { background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
-  .section-pill { display: inline-block; background: var(--pill-bg); color: var(--pill-text); font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; margin-bottom: 0.75rem; text-transform: uppercase; }
-  .post-title { font-size: 2.4rem; font-weight: 700; line-height: 1.18; margin: 0 0 0.75rem; color: var(--heading); }
-  .post-meta { font-size: 0.95rem; color: var(--muted); margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }
-  .post-body, .post-body div:not(.video-embed), .post-body section { background-color: transparent !important; color: inherit !important; }
-  .post-body img, .post-body video, .post-body figure { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 1.75rem auto; }
-  .post-body p { margin-bottom: 1.4rem; font-size: 1.1rem; }
-  .post-body blockquote { border-left: 3px solid var(--heading); padding-left: 1.25rem; margin: 2rem 0; font-style: italic; color: var(--quote-text); }
-  .post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }
-  .video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }
-  .video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
-  .twitter-tweet { margin: 2rem auto !important; }
-</style></head><body><div class="archive-header"><a href="/">← Back to Full Archive</a><div class="header-right"><a href="${aboutLink}" target="_blank">About</a><a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a><button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1><div class="post-meta">Published on ${escapeHtml(displayDate)} · <a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div><article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article><script async src="${twitterWidgetsUrl}" charset="utf-8" onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script></body></html>`;
+    let hydratedHtml = rawHtml;
+    const bareTweetRegex = /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi;
+    const tweetMatches = [...hydratedHtml.matchAll(bareTweetRegex)];
+    for (const m of tweetMatches) {
+      const tweetUrl = decodeEntities(m[1] || m[2]).trim();
+      const attrs = await fetchTweetAttrs(tweetUrl);
+      const cardHtml = renderTweetOutput(attrs, tweetUrl);
+      hydratedHtml = hydratedHtml.replace(m[0], cardHtml);
+    }
+
+    const postPageHtml = [
+      `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
+      `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
+      `<meta name="referrer" content="strict-origin-when-cross-origin">`,
+      `<title>${escapeHtml(title)} – The Mirror</title>${sharedThemeScript}<style>`,
+      `:root { --bg: #ffffff; --text: #1c1c1e; --heading: #000000; --muted: #636366; --border: #e5e5ea; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; --quote-text: #48484a; }`,
+      `[data-theme="dark"] { --bg: #121214; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; --quote-text: #aeaeb2; }`,
+      `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 0 auto; padding: 2rem 1.5rem 6rem; line-height: 1.75; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
+      `.archive-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 2.5rem; font-size: 0.95rem; font-weight: 500; gap: 1rem; flex-wrap: wrap; }`,
+      `.archive-header a, .post-meta a, .post-body a { color: var(--accent); text-decoration: none; }`,
+      `.archive-header a:hover, .post-meta a:hover, .post-body a:hover { text-decoration: underline; }`,
+      `.header-right { display: flex; align-items: center; gap: 1rem; }`,
+      `.theme-btn { background: var(--pill-bg); color: var(--pill-text); border: 1px solid var(--border); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }`,
+      `.section-pill { display: inline-block; background: var(--pill-bg); color: var(--pill-text); font-size: 0.8rem; font-weight: 600; padding: 0.2rem 0.65rem; border-radius: 999px; margin-bottom: 0.75rem; text-transform: uppercase; }`,
+      `.post-title { font-size: 2.4rem; font-weight: 700; line-height: 1.18; margin: 0 0 0.75rem; color: var(--heading); }`,
+      `.post-meta { font-size: 0.95rem; color: var(--muted); margin-bottom: 2.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1.25rem; }`,
+      `.post-body, .post-body div:not(.video-embed), .post-body section { background-color: transparent !important; color: inherit !important; }`,
+      `.post-body img, .post-body video, .post-body figure { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 1.75rem auto; }`,
+      `.post-body p { margin-bottom: 1.4rem; font-size: 1.1rem; }`,
+      `.post-body blockquote { border-left: 3px solid var(--heading); padding-left: 1.25rem; margin: 2rem 0; font-style: italic; color: var(--quote-text); }`,
+      `.post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }`,
+      `.video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }`,
+      `.video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }`,
+      `.twitter-tweet { margin: 2rem auto !important; }`,
+      `</style></head><body>`,
+      `<div class="archive-header"><a href="/">← Back to Full Archive</a>`,
+      `<div class="header-right"><a href="${aboutLink}" target="_blank">About</a>`,
+      `<a href="${escapeHtml(srcLink)}" target="_blank">View on Substack ↗</a>`,
+      `<button id="themeBtn" class="theme-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>`,
+      `${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1>`,
+      `<div class="post-meta">Published on ${escapeHtml(displayDate)} · `,
+      `<a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div>`,
+      `<article class="post-body">${sanitizeAndEnhanceHtml(hydratedHtml)}</article>`,
+      `<script async src="${twitterWidgetsUrl}" charset="utf-8" `,
+      `onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script>`,
+      `</body></html>`
+    ].join('');
 
     fs.writeFileSync(path.join(targetPublicPostsDir, file), postPageHtml, 'utf-8');
     verifiedPosts.push({ file, title, section, timestamp: pubDate.getTime(), displayDate });
@@ -653,69 +673,61 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const aboutUrl = [SUBSTACK_BASE, 'about'].join('/');
   const qBadge = '<svg width="14" height="14" viewBox="0 0 24 24" style="vertical-align:-2px;display:inline-block;" aria-label="Q"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2.2"/><text x="12" y="15.8" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="13.5" font-weight="700" fill="currentColor">Q</text></svg>';
 
-  const indexHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}<style>
-  :root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5e5; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }
-  [data-theme="dark"] { --bg: #121214; --card: #1c1c1e; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --input-border: #3a3a3c; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }
-  .top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem; flex-wrap: wrap; }
-  h1 { font-size: 2.5rem; font-weight: 700; margin: 0; color: var(--heading); }
-  .nav-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; }
-  .nav-btn { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }
-  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.25rem; }
-  .subtitle a { color: var(--accent); text-decoration: none; }
-  .subtitle a:hover { text-decoration: underline; }
-  .about-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.75rem; margin-bottom: 1.75rem; line-height: 1.7; }
-  .about-drawer.open { display: block; }
-  .about-footer { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.9rem; }
-  .about-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
-  .section-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
-  .sec-tab { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
-  .sec-tab:hover { border-color: var(--accent); color: var(--accent); }
-  .sec-tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-  .controls { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
-  .controls input { flex: 1; padding: 0.65rem 0.9rem; border: 1px solid var(--input-border); border-radius: 8px; font-size: 0.95rem; background: var(--card); color: var(--text); }
-  .count { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; font-weight: 500; }
-  .post { margin-bottom: 1.25rem; background: var(--card); padding: 1.5rem 1.75rem; border: 1px solid var(--border); border-radius: 8px; }
-  .card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
-  .date { color: var(--muted); font-size: 0.88rem; }
-  .badge { background: var(--pill-bg); color: var(--pill-text); font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; }
-  .post h2 { margin: 0; font-size: 1.3rem; }
-  .post h2 a { color: var(--heading); text-decoration: none; font-weight: 700; }
-  .post h2 a:hover { color: var(--accent); }
-  .footer { margin-top: 4rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center; }
-</style></head><body>
-  <div class="top-bar"><h1>The Mirror</h1><div class="nav-actions"><button class="nav-btn" onclick="toggleAbout()">About</button><a class="nav-btn" href="${aboutUrl}" target="_blank">Substack ↗</a><button id="themeBtn" class="nav-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>
-  <div class="subtitle">Complete static archive of <a href="${SUBSTACK_BASE}" target="_blank">iq2qq.com</a> across all sections.</div>
-  <div id="aboutDrawer" class="about-drawer"><p>An archive supporting community resilience and the Great Awakening initiative.</p><div class="about-footer"><span>Reality Revolution · ${qBadge} 777</span><a href="${aboutUrl}" target="_blank">Subscribe &amp; Read Full About Page on Substack ↗</a></div></div>
-  <div class="section-tabs" id="sectionTabs">${sectionTabsHtml}</div>
-  <div class="controls"><input type="search" id="searchInput" placeholder="Search ${verifiedPosts.length} archived posts..." oninput="filterPosts()"></div>
-  <div class="count" id="postCount">Showing ${verifiedPosts.length} posts (newest first)</div>
-  <div id="postList">${postCardsHtml}</div>
-  <p class="footer">Last updated: ${new Date().toUTCString()}<br>Powered by GitHub Actions + Cloudflare Pages</p>
-  <script>
-    let activeSection = '';
-    function toggleAbout() { document.getElementById('aboutDrawer').classList.toggle('open'); }
-    function selectSection(btn, sec) {
-      activeSection = sec;
-      document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
-      filterPosts();
-    }
-    function filterPosts() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const cards = document.querySelectorAll('#postList .post');
-      let v = 0;
-      cards.forEach(c => {
-        const s = (!q || c.dataset.title.includes(q)) && (!activeSection || c.dataset.section === activeSection);
-        c.style.display = s ? '' : 'none';
-        if (s) v++;
-      });
-      const label = activeSection ? ' in ' + activeSection : '';
-      document.getElementById('postCount').textContent = 'Showing ' + v + ' of ' + cards.length + ' posts' + label + ' (newest first)';
-    }
-  </script>
-</body></html>`;
+  const indexHtml = [
+    `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
+    `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
+    `<title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}<style>`,
+    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5e5; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
+    `[data-theme="dark"] { --bg: #121214; --card: #1c1c1e; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --input-border: #3a3a3c; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; }`,
+    `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
+    `.top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem; flex-wrap: wrap; }`,
+    `h1 { font-size: 2.5rem; font-weight: 700; margin: 0; color: var(--heading); }`,
+    `.nav-actions { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.4rem; }`,
+    `.nav-btn { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.3rem; }`,
+    `.nav-btn:hover { border-color: var(--accent); color: var(--accent); }`,
+    `.subtitle { color: var(--muted); font-size: 1.05rem; margin-bottom: 1.25rem; }`,
+    `.subtitle a { color: var(--accent); text-decoration: none; }`,
+    `.subtitle a:hover { text-decoration: underline; }`,
+    `.about-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem 1.75rem; margin-bottom: 1.75rem; line-height: 1.7; }`,
+    `.about-drawer.open { display: block; }`,
+    `.about-footer { margin-top: 1.1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.9rem; }`,
+    `.about-footer a { color: var(--accent); font-weight: 600; text-decoration: none; }`,
+    `.section-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }`,
+    `.sec-tab { background: var(--card); color: var(--text); border: 1px solid var(--input-border); padding: 0.4rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }`,
+    `.sec-tab:hover { border-color: var(--accent); color: var(--accent); }`,
+    `.sec-tab.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }`,
+    `.controls { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }`,
+    `.controls input { flex: 1; padding: 0.65rem 0.9rem; border: 1px solid var(--input-border); border-radius: 8px; font-size: 0.95rem; background: var(--card); color: var(--text); }`,
+    `.count { font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; font-weight: 500; }`,
+    `.post { margin-bottom: 1.25rem; background: var(--card); padding: 1.5rem 1.75rem; border: 1px solid var(--border); border-radius: 8px; }`,
+    `.card-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }`,
+    `.date { color: var(--muted); font-size: 0.88rem; }`,
+    `.badge { background: var(--pill-bg); color: var(--pill-text); font-size: 0.75rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; }`,
+    `.post h2 { margin: 0; font-size: 1.3rem; }`,
+    `.post h2 a { color: var(--heading); text-decoration: none; font-weight: 700; }`,
+    `.post h2 a:hover { color: var(--accent); }`,
+    `.footer { margin-top: 4rem; color: var(--muted); font-size: 0.85rem; border-top: 1px solid var(--border); padding-top: 1.5rem; text-align: center; }`,
+    `</style></head><body>`,
+    `<div class="top-bar"><h1>The Mirror</h1><div class="nav-actions">`,
+    `<button class="nav-btn" onclick="toggleAbout()">About</button>`,
+    `<a class="nav-btn" href="${aboutUrl}" target="_blank">Substack ↗</a>`,
+    `<button id="themeBtn" class="nav-btn" onclick="toggleTheme()">🌙 Dark</button></div></div>`,
+    `<div class="subtitle">Complete static archive of <a href="${SUBSTACK_BASE}" target="_blank">iq2qq.com</a> across all sections.</div>`,
+    `<div id="aboutDrawer" class="about-drawer"><p>An archive supporting community resilience and the Great Awakening initiative.</p>`,
+    `<div class="about-footer"><span>Reality Revolution · ${qBadge} 777</span>`,
+    `<a href="${aboutUrl}" target="_blank">Subscribe &amp; Read Full About Page on Substack ↗</a></div></div>`,
+    `<div class="section-tabs" id="sectionTabs">${sectionTabsHtml}</div>`,
+    `<div class="controls"><input type="search" id="searchInput" placeholder="Search ${verifiedPosts.length} archived posts..." oninput="filterPosts()"></div>`,
+    `<div class="count" id="postCount">Showing ${verifiedPosts.length} posts (newest first)</div>`,
+    `<div id="postList">${postCardsHtml}</div>`,
+    `<p class="footer">Last updated: ${new Date().toUTCString()}<br>Powered by GitHub Actions + Cloudflare Pages</p>`,
+    `<script>`,
+    `let activeSection = '';`,
+    `function toggleAbout() { document.getElementById('aboutDrawer').classList.toggle('open'); }`,
+    `function selectSection(btn, sec) { activeSection = sec; document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active')); btn.classList.add('active'); filterPosts(); }`,
+    `function filterPosts() { const q = document.getElementById('searchInput').value.toLowerCase().trim(); const cards = document.querySelectorAll('#postList .post'); let v = 0; cards.forEach(c => { const s = (!q || c.dataset.title.includes(q)) && (!activeSection || c.dataset.section === activeSection); c.style.display = s ? '' : 'none'; if (s) v++; }); const label = activeSection ? ' in ' + activeSection : ''; document.getElementById('postCount').textContent = 'Showing ' + v + ' of ' + cards.length + ' posts' + label + ' (newest first)'; }`,
+    `</script></body></html>`
+  ].join('\n');
   const MIRROR_PUBLIC_URL = 'https://iq2qq.com';
   const htmlToCleanText = (html) => decodeEntities(
     String(html || '')
@@ -738,6 +750,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   });
 
   const uncategorizedPosts = postsWithText.filter((p) => !p.section);
+
   const llmsLines = [
     '# The Mirror – Complete Static Archive',
     '',
