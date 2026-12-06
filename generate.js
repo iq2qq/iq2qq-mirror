@@ -199,6 +199,15 @@ function renderTweetOutput(attrs, fallbackUrl) {
   }
   return `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;"><div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div><a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>${photosHtml}${quoteHtml}<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">${escapeHtml(dateStr)}</div></div>`;
 }
+    let hydratedHtml = rawHtml;
+    const bareTweetRegex = /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi;
+    const tweetMatches = [...hydratedHtml.matchAll(bareTweetRegex)];
+    for (const m of tweetMatches) {
+      const tweetUrl = decodeEntities(m[1] || m[2]).trim();
+      const attrs = await fetchTweetAttrs(tweetUrl);
+      const cardHtml = renderTweetOutput(attrs, tweetUrl);
+      hydratedHtml = hydratedHtml.replace(m[0], cardHtml);
+    }
 
 function sanitizeAndEnhanceHtml(rawHtml) {
   let out = String(rawHtml || '');
