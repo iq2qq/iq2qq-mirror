@@ -94,7 +94,6 @@ function parseCSV(csvText) {
   }
   return records;
 }
-
 function replaceDivBlocksByClass(html, classRegex, replacer) {
   let out = html, searchPos = 0;
   while (true) {
@@ -118,6 +117,7 @@ function replaceDivBlocksByClass(html, classRegex, replacer) {
   }
   return out;
 }
+
 function toTwitterWidgetUrl(rawUrl) {
   return decodeEntities(String(rawUrl || ''))
     .trim()
@@ -134,7 +134,6 @@ function renderClientTweetPlaceholder(rawUrl) {
     `style="font-size:0.95rem;font-weight:600;">${escapeHtml(cleanUrl)} ↗</a></div>`
   ].join('');
 }
-
 function renderTweetOutput(attrs, fallbackUrl) {
   const rawUrl = (attrs && attrs.url) || fallbackUrl ||
     (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
@@ -332,7 +331,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   const id = idMatch ? idMatch.at(1) : String(Date.now());
   return { id, slug: fallbackSlug, title, date: pubDate, section, bodyHtml };
 }
-
 (async () => {
   const postsDir = 'posts', publicDir = 'public', targetPublicPostsDir = path.join(publicDir, 'posts');
   if (!fs.existsSync(postsDir)) fs.mkdirSync(postsDir, { recursive: true });
@@ -353,6 +351,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       if (lastmod) sitemapDates[slug] = lastmod.trim();
     }
   }
+
   const metaBySlug = {};
   if (fs.existsSync('posts.csv')) {
     for (const rec of parseCSV(fs.readFileSync('posts.csv', 'utf-8'))) {
@@ -380,7 +379,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       section: existing.section || normalizeSection(cached.section),
     };
   }
-
   try {
     console.log('Fetching Substack RSS feed...');
     const feedXml = await fetchTextWithRetry([SUBSTACK_BASE, 'feed'].join('/'));
@@ -419,6 +417,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     if (metaBySlug[s].section === 'Rogue State') metaBySlug[s].section = '';
     if (savedTitles[s] && savedTitles[s].section === 'Rogue State') savedTitles[s].section = '';
   }
+
   console.log('Syncing section assignments across all Substack sections...');
   for (const sec of SECTIONS) {
     let offset = 0;
@@ -468,7 +467,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       }
     }
   }
-
   const existingFilesBySlug = {};
   for (const f of fs.readdirSync(postsDir).filter((f) => f.endsWith('.html'))) {
     const s = f.replace(/^\d+\./, '').replace(/\.html$/i, '').toLowerCase();
@@ -513,6 +511,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
 
   fs.writeFileSync(titleCachePath, JSON.stringify(savedTitles, null, 2), 'utf-8');
   console.log(`New posts downloaded: ${downloadedCount} | Edited posts updated: ${updatedCount}`);
+
   const sharedThemeScript = `<script>
     (function() {
       const saved = localStorage.getItem('mirror-theme');
@@ -534,7 +533,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
     });
   </script>`;
-
   const clientTweetHydratorScript = `<script>
     (function() {
       function esc(s) {
@@ -550,13 +548,39 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
         var quote = t.quote ? '<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>' + esc(t.quote.name) + '</strong> <span style="color:var(--muted);font-size:0.88rem;">@' + esc(t.quote.user) + '</span><br>' + esc(t.quote.text).replace(/\\n/g, '<br>') + '</blockquote>' : '';
         el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>' + name + '</strong> <span style="color:var(--muted);font-size:0.9rem;">' + handle + '</span></div><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">' + esc(t.text).replace(/\\n/g, '<br>') + '</div>' + photos + quote + '<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">' + esc(dateStr) + '</div>';
       }
+      function loadViaJsonp(el, url, user, id) {
+        var cbName = 'twCb_' + id + '_' + Math.floor(Math.random() * 100000);
+        window[cbName] = function(data) {
+          delete window[cbName];
+          if (!data || !data.html) return;
+          var tmp = document.createElement('div');
+          tmp.innerHTML = data.html;
+          var p = tmp.querySelector('p');
+          var text = p ? p.innerText : '';
+          var handleMatch = (data.author_url || '').match(/\\/([^\\/?#]+)$/);
+          if (text) {
+            renderCard(el, url, {
+              text: text,
+              name: data.author_name || user,
+              user: handleMatch ? handleMatch[1] : user,
+              date: '',
+              photos: [],
+              quote: null
+            });
+          }
+        };
+        var s = document.createElement('script');
+        s.src = 'https://twitter.com' + encodeURIComponent('https://twitter.com' + user + '/status/' + id) + '&callback=' + cbName;
+        document.body.appendChild(s);
+      }
       async function hydrateTweet(el) {
         var url = el.getAttribute('data-tweet-url') || '';
         var m = url.match(/(?:twitter\\.com|x\\.com)\\/([a-zA-Z0-9_]+)\\/status\\/(\\d+)/i);
         if (!m) return;
         var user = m[1], id = m[2];
         try {
-          var r1 = await fetch('https://fxtwitter.com' + user + '/status/' + id);
+          var fxUrl = ['https://fxtwitter.com', user, 'status', id].join('/');
+          var r1 = await fetch(fxUrl);
           if (r1.ok) {
             var j1 = await r1.json();
             if (j1 && j1.tweet && j1.tweet.text) {
@@ -574,7 +598,8 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
           }
         } catch (e) {}
         try {
-          var r2 = await fetch('https://vxtwitter.com' + user + '/status/' + id);
+          var vxUrl = ['https://vxtwitter.com', user, 'status', id].join('/');
+          var r2 = await fetch(vxUrl);
           if (r2.ok) {
             var tw2 = await r2.json();
             if (tw2 && tw2.text) {
@@ -586,16 +611,17 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
                 photos: Array.isArray(tw2.mediaURLs) ? tw2.mediaURLs.filter(function(u){ return /\\.(jpg|jpeg|png|webp)/i.test(u); }) : [],
                 quote: tw2.qrt && tw2.qrt.text ? { text: tw2.qrt.text, name: tw2.qrt.user_name, user: tw2.qrt.user_screen_name } : null
               });
+              return;
             }
           }
         } catch (e) {}
+        loadViaJsonp(el, url, user, id);
       }
       window.addEventListener('DOMContentLoaded', function() {
         document.querySelectorAll('.client-tweet').forEach(hydrateTweet);
       });
     })();
   </script>`;
-
   const verifiedPosts = [];
   for (const slug of publishedSlugs) {
     const file = existingFilesBySlug[slug];
@@ -690,7 +716,7 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
     `<meta name="viewport" content="width=device-width, initial-scale=1.0">`,
     `<title>The Mirror – Complete Static Archive (${verifiedPosts.length} Posts)</title>${sharedThemeScript}<style>`,
-    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5e5; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
+    `:root { --bg: #fafafa; --card: #ffffff; --text: #151515; --heading: #000000; --muted: #666666; --border: #e5e5ea; --input-border: #d1d1d6; --pill-bg: #f2f2f7; --pill-text: #3a3a3c; --accent: #0066cc; }`,
     `[data-theme="dark"] { --bg: #121214; --card: #1c1c1e; --text: #e5e5ea; --heading: #ffffff; --muted: #98989d; --border: #2c2c2e; --input-border: #3a3a3c; --pill-bg: #2c2c2e; --pill-text: #d1d1d6; --accent: #4da3ff; }`,
     `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; max-width: 720px; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6; color: var(--text); background: var(--bg); transition: background 0.2s, color 0.2s; }`,
     `.top-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 0.4rem; flex-wrap: wrap; }`,
@@ -821,4 +847,3 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
   fs.writeFileSync(path.join(publicDir, 'llms-full.txt'), llmsFullLines.join('\n'), 'utf-8');
   console.log(`Archive compiled successfully: ${verifiedPosts.length} published posts across ${orderedSections.length} sections (+ llms.txt & llms-full.txt).`);
 })();
-
