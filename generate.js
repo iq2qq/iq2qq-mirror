@@ -124,138 +124,25 @@ function toTwitterWidgetUrl(rawUrl) {
     .replace(/^https?:\/\/(www\.|mobile\.)?x\.com\//i, 'https://twitter.com');
 }
 
-const tweetCachePath = 'tweets-cache.json';
-const savedTweets = fs.existsSync(tweetCachePath)
-  ? JSON.parse(fs.readFileSync(tweetCachePath, 'utf-8'))
-  : {};
-
-async function fetchTweetAttrs(tweetUrl) {
-  const m = String(tweetUrl || '').match(/(?:twitter\.com|x\.com)\/([a-zA-Z0-9_]+)\/status\/(\d+)/i);
-  if (!m) return null;
-  const user = m[1];
-  const tweetId = m[2];
-  if (savedTweets[tweetId]) return savedTweets[tweetId];
-
-  const browserHeaders = {
-    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-    'Accept': 'application/json, text/plain, */*',
-    'Accept-Language': 'en-US,en;q=0.9',
-  };
-
-  try {
-    await sleep(300);
-    const res = await fetch(`https://vxtwitter.com{user}/status/${tweetId}`, { headers: browserHeaders });
-    console.log(`[Tweet] vxtwitter ${user}/${tweetId} -> ${res.status}`);
-    if (res.ok) {
-      const t = await res.json();
-      if (t && t.text) {
-        const attrs = {
-          id: tweetId,
-          url: tweetUrl,
-          full_text: t.text,
-          name: t.user_name || user,
-          username: t.user_screen_name || user,
-          date: t.date || '',
-          photos: Array.isArray(t.mediaURLs)
-            ? t.mediaURLs.filter((u) => /\.(jpg|jpeg|png|webp)/i.test(u)).map((u) => ({ img_url: u }))
-            : [],
-          quoted_tweet: t.qrt && t.qrt.text
-            ? {
-                full_text: t.qrt.text,
-                name: t.qrt.user_name || '',
-                username: t.qrt.user_screen_name || '',
-              }
-            : null,
-        };
-        savedTweets[tweetId] = attrs;
-        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
-        return attrs;
-      }
-    }
-  } catch (err) {
-    console.log(`[Tweet] vxtwitter err ${tweetId}: ${err.message}`);
-  }
-
-  try {
-    await sleep(300);
-    const res = await fetch(`https://fxtwitter.com{user}/status/${tweetId}`, { headers: browserHeaders });
-    console.log(`[Tweet] fxtwitter ${user}/${tweetId} -> ${res.status}`);
-    if (res.ok) {
-      const json = await res.json();
-      const t = json && json.tweet;
-      if (t && t.text) {
-        const attrs = {
-          id: tweetId,
-          url: tweetUrl,
-          full_text: t.text,
-          name: (t.author && t.author.name) || user,
-          username: (t.author && t.author.screen_name) || user,
-          date: t.created_at || '',
-          photos: t.media && Array.isArray(t.media.photos)
-            ? t.media.photos.filter((p) => p.url).map((p) => ({ img_url: p.url }))
-            : [],
-          quoted_tweet: t.quote && t.quote.text
-            ? {
-                full_text: t.quote.text,
-                name: (t.quote.author && t.quote.author.name) || '',
-                username: (t.quote.author && t.quote.author.screen_name) || '',
-              }
-            : null,
-        };
-        savedTweets[tweetId] = attrs;
-        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
-        return attrs;
-      }
-    }
-  } catch (err) {
-    console.log(`[Tweet] fxtwitter err ${tweetId}: ${err.message}`);
-  }
-
-  try {
-    await sleep(300);
-    const oembedUrl = `https://twitter.com{encodeURIComponent(toTwitterWidgetUrl(tweetUrl))}&omit_script=true`;
-    const res = await fetch(oembedUrl, { headers: browserHeaders });
-    console.log(`[Tweet] oembed ${user}/${tweetId} -> ${res.status}`);
-    if (res.ok) {
-      const data = await res.json();
-      const pMatch = data && data.html && data.html.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-      const rawText = pMatch ? pMatch[1].replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '') : '';
-      const cleanText = decodeEntities(rawText).trim();
-      if (cleanText) {
-        const handleMatch = data.author_url && data.author_url.match(/\/([^/?#]+)$/);
-        const attrs = {
-          id: tweetId,
-          url: tweetUrl,
-          full_text: cleanText,
-          name: data.author_name || user,
-          username: handleMatch ? handleMatch[1] : user,
-          date: '',
-          photos: [],
-          quoted_tweet: null,
-        };
-        savedTweets[tweetId] = attrs;
-        fs.writeFileSync(tweetCachePath, JSON.stringify(savedTweets, null, 2), 'utf-8');
-        return attrs;
-      }
-    }
-  } catch (err) {
-    console.log(`[Tweet] oembed err ${tweetId}: ${err.message}`);
-  }
-
-  return null;
+function renderClientTweetPlaceholder(rawUrl) {
+  const cleanUrl = decodeEntities(String(rawUrl || '')).trim();
+  if (!cleanUrl) return '';
+  return [
+    `<div class="client-tweet" data-tweet-url="${escapeHtml(cleanUrl)}" `,
+    `style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
+    `<a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener noreferrer" `,
+    `style="font-size:0.95rem;font-weight:600;">${escapeHtml(cleanUrl)} ↗</a></div>`
+  ].join('');
 }
 
 function renderTweetOutput(attrs, fallbackUrl) {
   const rawUrl = (attrs && attrs.url) || fallbackUrl ||
     (attrs && attrs.id ? ['https://twitter.com', 'i', 'web', 'status', attrs.id].join('/') : '');
-  const widgetUrl = toTwitterWidgetUrl(rawUrl);
   const cleanText = attrs && attrs.full_text
     ? decodeEntities(String(attrs.full_text)).replace(/<[^>]+>/g, '').trim()
     : '';
   if (!cleanText) {
-    return widgetUrl
-      ? `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`
-      : '';
+    return renderClientTweetPlaceholder(rawUrl);
   }
   const authorName = escapeHtml(decodeEntities(attrs.name || attrs.username || 'X Post'));
   const handle = attrs.username ? `@${escapeHtml(decodeEntities(attrs.username))}` : '';
@@ -285,7 +172,7 @@ function renderTweetOutput(attrs, fallbackUrl) {
     `<div style="border:1px solid var(--border);border-radius:12px;padding:1.15rem 1.35rem;margin:1.75rem 0;">`,
     `<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;">`,
     `<div><strong>${authorName}</strong> <span style="color:var(--muted);font-size:0.9rem;">${handle}</span></div>`,
-    `<a href="${escapeHtml(rawUrl || widgetUrl)}" target="_blank" rel="noopener noreferrer" `,
+    `<a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" `,
     `style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div>`,
     `<div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">`,
     `${escapeHtml(cleanText).replace(/\n/g, '<br>')}</div>`,
@@ -352,12 +239,13 @@ function sanitizeAndEnhanceHtml(rawHtml) {
     /<blockquote[^>]*class=["'][^"']*twitter-tweet[^"']*["'][^>]*>[\s\S]*?<\/blockquote>/gi,
     (bq) => {
       const hrefMatch = bq.match(/href=["'](https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[^"']+)["']/i);
-      if (hrefMatch) {
-        const widgetUrl = toTwitterWidgetUrl(hrefMatch.at(1));
-        return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
-      }
+      if (hrefMatch) return renderClientTweetPlaceholder(hrefMatch.at(1));
       return bq;
     }
+  );
+  out = out.replace(
+    /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi,
+    (_, hrefUrl, textUrl) => renderClientTweetPlaceholder(hrefUrl || textUrl)
   );
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
@@ -644,10 +532,68 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
       const btn = document.getElementById('themeBtn');
       if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
-      if (isDark) {
-        document.querySelectorAll('blockquote.twitter-tweet').forEach(el => el.setAttribute('data-theme', 'dark'));
-      }
     });
+  </script>`;
+
+  const clientTweetHydratorScript = `<script>
+    (function() {
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+      function renderCard(el, url, t) {
+        var name = esc(t.name || t.user || 'X Post');
+        var handle = t.user ? '@' + esc(t.user) : '';
+        var dateStr = t.date ? new Date(t.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+        var photos = (t.photos || []).map(function(u) {
+          return '<img src="' + esc(u) + '" alt="Post image" loading="lazy" style="max-width:100%;height:auto;border-radius:6px;display:block;margin:0.85rem auto;">';
+        }).join('');
+        var quote = t.quote ? '<blockquote style="border-left:3px solid var(--border);padding:0.65rem 1rem;margin:0.75rem 0;font-style:normal;"><strong>' + esc(t.quote.name) + '</strong> <span style="color:var(--muted);font-size:0.88rem;">@' + esc(t.quote.user) + '</span><br>' + esc(t.quote.text).replace(/\\n/g, '<br>') + '</blockquote>' : '';
+        el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:0.65rem;"><div><strong>' + name + '</strong> <span style="color:var(--muted);font-size:0.9rem;">' + handle + '</span></div><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" style="font-size:0.85rem;font-weight:600;">View on X ↗</a></div><div style="font-size:1.02rem;line-height:1.55;margin-bottom:0.65rem;">' + esc(t.text).replace(/\\n/g, '<br>') + '</div>' + photos + quote + '<div style="color:var(--muted);font-size:0.85rem;margin-top:0.5rem;">' + esc(dateStr) + '</div>';
+      }
+      async function hydrateTweet(el) {
+        var url = el.getAttribute('data-tweet-url') || '';
+        var m = url.match(/(?:twitter\\.com|x\\.com)\\/([a-zA-Z0-9_]+)\\/status\\/(\\d+)/i);
+        if (!m) return;
+        var user = m[1], id = m[2];
+        try {
+          var r1 = await fetch('https://fxtwitter.com' + user + '/status/' + id);
+          if (r1.ok) {
+            var j1 = await r1.json();
+            if (j1 && j1.tweet && j1.tweet.text) {
+              var tw = j1.tweet;
+              renderCard(el, url, {
+                text: tw.text,
+                name: tw.author && tw.author.name,
+                user: (tw.author && tw.author.screen_name) || user,
+                date: tw.created_at,
+                photos: tw.media && tw.media.photos ? tw.media.photos.map(function(p){ return p.url; }).filter(Boolean) : [],
+                quote: tw.quote && tw.quote.text ? { text: tw.quote.text, name: tw.quote.author && tw.quote.author.name, user: tw.quote.author && tw.quote.author.screen_name } : null
+              });
+              return;
+            }
+          }
+        } catch (e) {}
+        try {
+          var r2 = await fetch('https://vxtwitter.com' + user + '/status/' + id);
+          if (r2.ok) {
+            var tw2 = await r2.json();
+            if (tw2 && tw2.text) {
+              renderCard(el, url, {
+                text: tw2.text,
+                name: tw2.user_name,
+                user: tw2.user_screen_name || user,
+                date: tw2.date,
+                photos: Array.isArray(tw2.mediaURLs) ? tw2.mediaURLs.filter(function(u){ return /\\.(jpg|jpeg|png|webp)/i.test(u); }) : [],
+                quote: tw2.qrt && tw2.qrt.text ? { text: tw2.qrt.text, name: tw2.qrt.user_name, user: tw2.qrt.user_screen_name } : null
+              });
+            }
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.client-tweet').forEach(hydrateTweet);
+      });
+    })();
   </script>`;
 
   const verifiedPosts = [];
@@ -666,19 +612,8 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
     const section = normalizeSection(meta.section);
     const srcLink = [SUBSTACK_BASE, 'p', slug].join('/');
     const aboutLink = [SUBSTACK_BASE, 'about'].join('/');
-    const twitterWidgetsUrl = ['https://twitter.com', 'widgets.js'].join('/');
     const displayDate = pubDate.toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
     const pillHtml = section ? `<div class="section-pill">${escapeHtml(section)}</div>` : '';
-
-    let hydratedHtml = rawHtml;
-    const bareTweetRegex = /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi;
-    const tweetMatches = [...hydratedHtml.matchAll(bareTweetRegex)];
-    for (const m of tweetMatches) {
-      const tweetUrl = decodeEntities(m[1] || m[2]).trim();
-      const attrs = await fetchTweetAttrs(tweetUrl);
-      const cardHtml = renderTweetOutput(attrs, tweetUrl);
-      hydratedHtml = hydratedHtml.replace(m[0], cardHtml);
-    }
 
     const postPageHtml = [
       `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">`,
@@ -703,7 +638,6 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       `.post-body hr { border: 0; border-top: 1px solid var(--border); margin: 2.5rem 0; }`,
       `.video-embed { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; margin: 2rem 0; border-radius: 8px; }`,
       `.video-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }`,
-      `.twitter-tweet { margin: 2rem auto !important; }`,
       `</style></head><body>`,
       `<div class="archive-header"><a href="/">← Back to Full Archive</a>`,
       `<div class="header-right"><a href="${aboutLink}" target="_blank">About</a>`,
@@ -712,9 +646,8 @@ function extractArticleFromHtml(pageHtml, fallbackSlug) {
       `${pillHtml}<h1 class="post-title">${escapeHtml(title)}</h1>`,
       `<div class="post-meta">Published on ${escapeHtml(displayDate)} · `,
       `<a href="${escapeHtml(srcLink)}" target="_blank">${escapeHtml(srcLink)}</a></div>`,
-      `<article class="post-body">${sanitizeAndEnhanceHtml(hydratedHtml)}</article>`,
-      `<script async src="${twitterWidgetsUrl}" charset="utf-8" `,
-      `onload="if(window.twttr&&window.twttr.widgets)window.twttr.widgets.load()"></script>`,
+      `<article class="post-body">${sanitizeAndEnhanceHtml(rawHtml)}</article>`,
+      `${clientTweetHydratorScript}`,
       `</body></html>`
     ].join('');
 
