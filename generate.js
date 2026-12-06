@@ -234,6 +234,13 @@ function sanitizeAndEnhanceHtml(rawHtml) {
       return bq;
     }
   );
+  out = out.replace(
+    /(?:<div[^>]*class=["'][^"']*captioned-image-container[^"']*["'][^>]*>\s*<figure[^>]*>\s*)?<p[^>]*>\s*(?:<a[^>]*href=["']([^"']+)["'][^>]*>)?\s*(https?:\/\/(?:www\.|mobile\.)?(?:twitter\.com|x\.com)\/[a-zA-Z0-9_]+\/status\/\d+[^\s<]*)\s*(?:<\/a>)?\s*<\/p>(?:\s*<\/figure>\s*<\/div>)?/gi,
+    (_, hrefUrl, textUrl) => {
+      const widgetUrl = toTwitterWidgetUrl(hrefUrl || textUrl);
+      return `<blockquote class="twitter-tweet"><a href="${escapeHtml(widgetUrl)}">${escapeHtml(widgetUrl)}</a></blockquote>`;
+    }
+  );
 
   out = replaceDivBlocksByClass(out, /<div[^>]*class="[^"]*\byoutube(?:-wrap|2)?\b[^"]*"[^>]*>/i, (block) => {
     const attrMatch = block.match(/data-attrs=(["'])([\s\S]*?)\1/i);
