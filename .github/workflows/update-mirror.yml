@@ -2,8 +2,8 @@ name: Update Substack Mirror
 
 on:
   schedule:
-    - cron: '0 */2 * * *'
-  workflow_dispatch:
+    - cron: '17 * * * *'
+workflow_dispatch:
 
 permissions:
   contents: write
