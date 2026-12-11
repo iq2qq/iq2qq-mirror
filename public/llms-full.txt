@@ -1,6 +1,466 @@
 # The Mirror – Complete Full-Text Archive
 
-Total Posts: 633 | Generated: Wed, 09 Dec 2026 00:30:55 GMT
+Total Posts: 635 | Generated: Fri, 11 Dec 2026 22:20:07 GMT
+
+---
+
+## The State-Media Cartel: Foreign Billionaires, Ofcom Advisers, and the £150 BBC Levy
+- **Date:** 11 December 2026
+- **Section:** Rogue State
+- **Mirror URL:** https://iq2qq.com/posts/228709997.the-state-media-cartel-foreign-billionaires.html
+- **Original URL:** https://iq2qq.com/p/the-state-media-cartel-foreign-billionaires
+
+Five months ago, Culture Secretary Lisa Nandy explicitly told a parliamentary select committee that the government had ruled out replacing the TV licence with a compulsory household levy—comparing it directly to council tax and warning that a new tax would be "too challenging" during a cost-of-living squeeze. However, this week it was confirmed that ministers plan to unveil a mandatory £150 surcharge bolted onto every household's council tax bill, a measure backed by the BBC itself . 
+
+ 
+
+ 
+
+ Folding the charge into council tax strips away any legal right to opt out . Roughly 3 million households have legally cancelled their TV licences since 2017/18—cutting real-terms BBC income by £1.2 to £1.3 billion—and would now be forced to pay under threat of local council bailiffs regardless of whether they ever watch live TV. 
+
+ Viewed alongside the digital rules DCMS announced 48 hours earlier (detailed in Part 1: The Biometric Cage ), the full architecture becomes clear: ~200 independent platforms including YouTube, X, and Reddit face biometric and Digital ID checkpoints by May 2027, while corporate legacy news publishers enjoy a statutory exemption under Sections 55–56 of the Online Safety Act 2023 , with BBC exclusively benefiting from a guaranteed £150 annual tax from every home in Britain—despite public distrust in the BBC more than doubling since 2018 , with 60% of Britons saying it offers poor value for money , while overall trust in UK news hits a record low of 30% . 
+
+ 
+
+ Debunking the “94% of Adults Use the BBC” Claim 
+
+ 
+
+ To justify imposing a compulsory £150 council tax levy while fewer than 80% of households still pay the licence fee, Prime Minister Andy Burnham and BBC supporters parroted a single figure during Prime Minister’s Questions on 9 December: that “ 94% of UK adults use the BBC ” . 
+
+ On 10 December 2026, veteran journalist and former BBC political anchor Andrew Neil dismantled the claim on social media , branding it a “ propaganda stat ” concocted to sway the debate: 
+
+ “It is what I would call a ‘propaganda stat’ concocted to make a case... It doesn’t mean 94% value the BBC or rely on it or are using it so often and so extensively that they should be forced to pay for it.” 
+
+ Neil exposed three fatal flaws behind the headline number:
+
+ Monthly vs. Weekly Reality. The 94% figure tracks monthly incidental contact across TV, radio, iPlayer, and web, whereas weekly reach sits at 81% and is declining—matching the share of homes still paying for a licence—and among 16-to-34-year-olds, weekly reach has dropped to 63%. 
+
+ No Minimum Bar. Any passing contact over 30 days—glancing at a headline or hearing Radio 1 in passing—counts as use . The BBC refuses to publish its minimum duration or frequency threshold. 
+
+ Hidden Behind FOI Refusals. The data comes from Compass, a private panel built and funded for the BBC by Ipsos UK. The BBC refused a Freedom of Information request seeking the underlying methodology. 
+
+ Once DCMS gates independent platforms like YouTube and X behind biometric Digital ID checks in May 2027 while leaving BBC News un-gated, policy design will push web traffic toward the BBC —and then treat every un-gated click as justification for a £150 council tax bill. 
+
+ 
+
+ The ‘Grassroots’ Campaign Backed by US Philanthropies 
+
+ 
+
+ Before pivoting to council tax collection, ministers and Broadcasting House floated a streaming tax promoted by an ostensibly grassroots campaign called “ Better with the BBC ” . Visit the campaign’s homepage and you will find zero upfront disclosure of who owns, funds, or runs it: 
+
+ 
+
+ 
+
+ Behind the scenes, the group spent roughly £30,000 on Meta adverts accusing Reform UK of attacking the BBC to boost its rival GB News. Yet The Telegraph revealed the campaign is operated by Reset Tech —an outfit launched in 2020 with funding from major US foundations including Open Society Foundations, the Sandler Foundation, and Pierre Omidyar’s Luminate , and headed by CEO Ben Scott , a former policy adviser to Hillary Clinton and Bernie Sanders. 
+
+ Official Companies House filings for Reset Tech UK Limited (Company No. 14982650, converted into Reset Tech UK Community Interest Company via special resolution in August/September 2026) expose the scale of the operation behind that opaque website: 
+
+ £1.87 Million Lobbying Budget. With just 5 employees on payroll, Reset Tech UK recorded £1,871,803 in turnover in 2025 (up from £1.57 million in 2024) and spent £1,942,743—including £905,469 on “Professional & Consulting Services” (more than double the £402,105 spent the prior year) and £700,268 in “Other Expenses”. 
+
+ Constitutional Mandate to Shape Public Opinion. Its Articles of Association explicitly empower the organization to “seed demand for alternative media” (Article 2(d)) and “ seek to influence public opinion and make representations to and seek to influence governmental and other bodies ” (Article 3.20). 
+
+ Coordinated US–EU–Australia Network. Schedule 1 of those same Articles lists five sister “Group Companies”: Reset Tech and Reset Tech Action (its US 501(c)(3) and 501(c)(4) lobbying arms), Reset Tech GmbH and Reset Tech Action gGmbH (its Berlin-based Brussels lobbyists pushing EU Digital Services Act takedowns and creator demonetization), and Reset Tech Australia Limited—the outfit that campaigned for Australia’s under-16 social media ban and age-verification laws. 
+
+ In April 2026 written evidence to Parliament’s Culture, Media and Sport Committee, Reset Tech urged sweeping changes to expand state media funding and reach: 
+
+ Streaming & YouTube Tax. Replacing the TV licence with an “audiovisual licence” covering Netflix, Disney+, and YouTube via data-sharing with TV Licensing. 
+
+ A 2–4% Device Levy. Imposing a point-of-sale surcharge on smartphones, laptops, tablets, and TVs priced over £100. 
+
+ Secondary Legislation Bypass. Redefining “live TV” through statutory instruments rather than a full Act of Parliament. 
+
+ “ChatBBC.” Launching a state-backed generative AI chatbot and expanding BBC Bitesize into “critical AI literacy” and citizenship lessons. 
+
+ 
+
+ Inside the Regulator: From Lobbyist to Ofcom Adviser 
+
+ 
+
+ The institutional overlap deepens inside Britain’s communications regulator.
+
+ Reset Tech’s Chief Research Officer and Trustee, Dr. Rys Farthing, sits on Ofcom’s statutory Online Information Advisory Committee (appointed for three years from 1 November 2026 under Section 152 of the Online Safety Act ) alongside figures from Demos, Full Fact, and the Behavioural Insights Team, as listed on Ofcom's Register of Disclosable Interests . 
+
+ That statutory panel advises Ofcom on how online platforms police misinformation and disinformation and how the regulator enforces online speech rules—meaning an executive from a foreign-funded lobbying group pushing device taxes is simultaneously advising Ofcom on policing online information. 
+
+ 
+
+ The Sovereign Public-Private Global Web 
+
+ 
+
+ The same institutional networks link Westminster, Ofcom, and Broadcasting House:
+
+ Ofcom & Davos. Ofcom collaborates with the World Economic Forum (WEF) and joined its Global Coalition for Digital Safety in 2021 alongside senior trust-and-safety executives from Meta, Google, Microsoft, and Amazon and UK Digital ID vendor Yoti , while CEO Dame Melanie Dawes and board member Natalie Black hold WEF profiles or alumni listings. 
+
+ BBC & Davos. The BBC maintains an official WEF profile and sends senior delegations to Davos, while Director-General Matt Brittin —formerly an 18-year Google executive—frames BBC funding as vital “ sovereign media ” infrastructure. 
+
+ Agenda 2030 Blueprint. In 2018, Dr. Rys Farthing spoke on a “Partnership for innovation” panel at a UN and WASD Geneva conference focused on “ Public Private Partnerships for the Implementation of Agenda 2030 ” alongside WEF directors and multinationals. 
+
+ Follow the Money from Washington to Whitehall: Key institutions driving Britain’s Digital ID and BBC funding push overlap directly with the federal spreadsheets we audited in The $173.7 Billion Slush Fund : 
+
+ World Economic Forum: Collected $68.08 million in USAID awards and $1.97 million from the Gates Foundation ( INV-109996 ). 
+
+ BBC Media Action: Received $13.39 million in USAID awards and $7.70 million committed by the Gates Foundation in 2025–2026 ( INV-072698 , INV-102206 ) across 20 total grant records. 
+
+ Tony Blair Institute: Received $1.83 million in 2025–2026 Gates Foundation commitments ( INV-088234 , INV-097077 , INV-104343 ) while advocating domestic Digital ID. 
+
+ Omidyar Network & Open Society Foundations: The US foundations bankrolling Reset Tech also sit inside the global Digital Public Infrastructure (DPI) and AI governance network alongside the Gates Foundation and World Bank. 
+
+ 
+
+ 
+
+ Cost-of-Living Contradiction: £300 Cheaper Bills vs. A £150 BBC Poll Tax 
+
+ 
+
+ Five months after Lisa Nandy called a new household levy “too challenging” during a cost-of-living squeeze, household bills have surged.
+
+ In the 2024 election, Labour promised to cut typical annual energy bills by £300 (from the July 2024 Ofgem cap of £1,568 down to £1,268 ). Instead, on 25 November 2026, Ofgem confirmed a 26% (£443) winter increase raising the typical dual-fuel cap to £2,166 a year on 1 January 2027—leaving families £598 higher than in July 2024 and £898 above the pledged £1,268 target. 
+
+ Bolting a mandatory £150 BBC levy onto council tax cancels out the Autumn Budget’s £150 Warm Home Discount pound-for-pound and pushes the combined hit for opt-out households to £748 a year above July 2024 levels (and £1,048 worse off than promised )—even though a 4 December 2026 YouGov survey showed only 7% of the public backs a household levy while 37% favour ending public BBC funding altogether. 
+
+ 
+
+ Nobody Voted for This 
+
+ 
+
+ Britain’s adoption of the UN’s 2030 Agenda—and Sustainable Development Goal 17 embedding public-private partnerships into domestic governance —was never put to a public referendum or binding Commons vote, entering via executive sign-off in September 2015. As the Cabinet Office and Foreign Office explicitly state , the government’s strategy is: 
+
+ “ensuring that the Goals are fully embedded in planned activity of each Government department” 
+
+ Under Goal 17 ( "revitalise the Global Partnership for Sustainable Development" ), Whitehall's stated commitment to British citizens reads: 
+
+ “ We will maintain taxpayers’ consent through fair treatment… ” 
+
+ Four years later, on 13 June 2019, UN Secretary-General António Guterres and World Economic Forum founder Klaus Schwab formalised that corporate-state model by signing a UN–WEF Strategic Partnership Framework designed to accelerate Agenda 2030 through six core pillars—explicitly including "Digital cooperation" to set global standards for "digital governance" alongside private-sector financing. 
+
+ 
+
+ Left to right: Disgraced former WEF president Børge Brende (who resigned in 2026 over Jeffrey Epstein bromance) and former WEF founder Klaus Schwab alongside UN Secretary-General António Guterres and Deputy Secretary-General Amina J. Mohammed at the 13 June 2019 signing of the UN–WEF Strategic Partnership Framework (signed by Brende and Mohammed, witnessed by Schwab and Guterres). (Photo: UN Photo) 
+
+ British households did not cancel 3 million TV licences by accident; they cancelled them to manage tight budgets and choose alternative independent media. By gating independent platforms behind biometric Digital ID checks, while forcing every household in Britain to pay £150 a year through council tax to bankroll a rotten legacy state broadcaster, Whitehall is not fixing a funding problem—it is shielding an establishment cartel from public rejection and sticking struggling families with the bill.
+
+ 
+
+ 
+
+ 
+
+ 
+
+ References: 
+
+ The £150 Council Tax Levy & BBC Charter Renewal Debate 
+
+ The Times (8 December 2026): BBC backs plan to add £150 to every home’s council tax 
+
+ BBC News (8 December 2026): Household levy being considered for BBC funding, minister confirms 
+
+ BBC News (9 December 2026): Authorities warn adding BBC levy to council tax could see non-payment rise 
+
+ BBC News (3 December 2026): Licence fee decision will be made with cost of living in mind, PM says 
+
+ House of Lords Communications and Digital Committee: Future funding of the BBC: Lords committee report 
+
+ Corporate Filings, Funding & Lobbying Disclosures 
+
+ UK Parliament Written Evidence (Reset Tech): Reset Tech — Written Evidence (BBC0043): BBC Royal Charter Review 
+
+ Companies House (Company No. 14982650): Reset Tech UK Limited — Filing History (2025 Annual Report & 2026 CIC Special Resolutions) 
+
+ The Telegraph (5 December 2026): ‘Grassroots’ BBC group funded by Left-wing US campaigners 
+
+ Luminate: A new chapter for Reset 
+
+ EU Transparency Register / LobbyFacts (ID: 754754839444-24): Reset Tech GmbH — Network & Lobbying Disclosure 
+
+ Aspen Digital: Ben Scott — Executive Director Biography 
+
+ Better with the BBC: betterwiththebbc.co.uk 
+
+ Media Analysis, Audience Metrics & Regulatory Oversight 
+
+ Andrew Neil (10 December 2026) : Post on X critiquing the BBC’s “94% use us” claim 
+
+ Bernie (9 December 2026): Post on X — Lisa Nandy Select Committee Video Clip 
+
+ Reuters Institute (16 June 2026): Digital News Report 2026 — United Kingdom 
+
+ Reuters Institute (30 November 2026): How BBC News reach and trust have evolved over the past decade 
+
+ YouGov (4 December 2026): How should public service broadcasters, such as the BBC, mainly be funded? 
+
+ Legislation.gov.uk : Online Safety Act 2023, Sections 55–56 & Section 152 
+
+ Ofcom: Online Information Advisory Committee — Membership and Biographies 
+
+ Ofcom: Register of Disclosable Interests 
+
+ Ofcom: Ofcom Board — Natalie Black (WEF Young Global Leader) 
+
+ UK Parliament Written Evidence (Ofcom): written evidence (FON0063): Regulating the BBC 
+
+ Ofcom (19 November 2026): Statement: BBC Online Material Code 
+
+ World Economic Forum & United Nations (13 June 2019): World Economic Forum and UN Sign Strategic Partnership Framework 
+
+ World Economic Forum (29 June 2021): Global Coalition for Digital Safety Launch & Coalition Community Roster 
+
+ World Economic Forum: Dame Melanie Dawes — Profile 
+
+ World Association for Sustainable Development (WASD): Dr Rys Farthing — Expert Profile & 2018 UN JIU / WASD Geneva Conference Programme 
+
+ UK Cabinet Office / FCDO (15 July 2021): Implementing the Sustainable Development Goals 
+
+ Energy Bills & Cost-of-Living Benchmarks 
+
+ Full Fact (21 June 2024): Would Labour’s net zero plans cut energy bills by £300? 
+
+ HuffPost UK (25 November 2026): What Happened To Labour’s Promise To Cut Energy Bills By £300? 
+
+ Ofgem (24 May 2024): Energy price cap for July to September 2024 confirmed (£1,568) 
+
+ Ofgem (25 November 2026): Energy price cap to rise by 26% from January 2027 (£2,166) 
+
+ Archive ( iq2qq.com ) 
+
+ The $173.7 Billion Slush Fund: Inside the Raw Ledger Linking USAID and Bill Gates (7 December 2026) 
+
+ The Ultimate ‘Misinformation & Disinformation’ Guide for Dummies (16 August 2026) 
+
+ The Great Reset to the Great Disaster: WEF President’s Secret Jeffrey Epstein Love Affair Exposed (27 February 2026)
+
+---
+
+## The Biometric Cage: Gov ‘Cancelled’ Digital ID in January—Ofcom Morphed Into a GPS-Tracking Surveillance Device by December
+- **Date:** 11 December 2026
+- **Section:** 1984
+- **Mirror URL:** https://iq2qq.com/posts/228710196.the-biometric-cage-gov-cancelled.html
+- **Original URL:** https://iq2qq.com/p/the-biometric-cage-gov-cancelled
+
+Eleven months after ministers claimed they had abandoned a mandatory national ID card in January 2026, Whitehall has wired the exact verification grid into British life from two directions at once: 
+
+ The Back Door (7 December 2026) : Culture ministers announced an under-16 social media ban across roughly 200 platforms—including YouTube, X, Reddit, and Discord—which BBC News explicitly confirmed will sweep UK adults into mandatory age and identity checks by 26 May 2027: 
+
+ “Many adult social media users are likely to have to verify their ages with individual platforms as well, unless they have already done so.” 
+
+ Ofcom announced the methods : 
+
+ 
+
+ 
+
+ The Front Door (9 December 2026) : Forty-eight hours later, the Cabinet Office released its National Cyber Action Plan (CP 1733, Page 17), committing the state to expand “ trusted digital verification services ” alongside pre-conviction Cyber Risk Orders (Page 12) and a £170 million AI monitoring network (Pages 16–19). 
+
+ Both doors funnel citizens into the same Section 45 Information Gateway activated on 4 December 2026, connecting public databases directly to certified private identity brokers. 
+
+ 
+
+ Written in Black and White in 2016 (‘Conspiracy Theory’?) 
+
+ 
+
+ Critics who warned that Digital ID would become a mechanism to lock citizens out of everyday life were routinely ridiculed as conspiracy theorists. Yet the architecture was published in plain sight a decade ago: in August 2016, the World Economic Forum and Deloitte released A Blueprint for Digital Identity , laying out a federated grid of private trust brokers, attribute exchanges, and bank-linked verification 
+
+ On Page 33, the authors stated the consequence plainly: 
+
+ “Entities may be unable to prove attributes and therefore be excluded from key social structures.” 
+
+ On Pages 17 and 42, the same report listed those social structures: voting, opening a bank account, healthcare, education, welfare, and basic retail purchases—alongside property transfers tied to registered custodians. 
+
+ 
+
+ The Stepped Rollout (September – December 2026) 
+
+ 
+
+ 1-2 September 2026: The UK Digital Verification Services (DVS) Trust Framework 1.0 took effect under Section 28 of the Data (Use and Access) Act 2025, certifying private identity brokers under statutory rules . 
+
+ 29 October 2026: Ofcom restricted age-assurance compliance to certified DVS providers , live photo ID matching, open banking checks, or facial age estimation. 
+
+ 4 December 2026: 4 December 2026: Section 45 of the Data (Use and Access) Act 2025 went live under the Commencement No. 11 Regulations 2026 alongside DSIT's statutory Code of Practice , allowing public authorities to share citizen identity attributes with certified private DVS firms . 
+
+ 7–8 December 2026: DCMS unveiled its 26 May 2027 social media ban across ~200 platforms—backed by fines of £18 million or 10% of global revenue—while exempting BBC News . 
+
+ 9 December 2026: Security Minister Dan Jarvis presented CP 1733 to Parliament , embedding digital verification services and pre-conviction Cyber Risk Orders into the National Cyber Action Plan . 
+
+ 10 December 2026: Ofcom issued draft enforcement guidance requiring platforms with over 1 million UK monthly users to notify the regulator by 29 April 2027 (ahead of a public register on 7 May 2027), threatening nationwide UK site-blocking and instructing sites to harvest “ user behaviour and location ” alongside “ IP address, device and time settings, or GPS information ” to defeat VPNs—while a survey cited on BBC News confirmed more children use Instagram and TikTok now than before Australia’s identical ban began. 
+
+ 
+
+ Opening Both Doors: The Intelligence Contradiction in CP 1733 
+
+ 
+
+ In CP 1733 ( National Cyber Action Plan ), ministers cite AI-driven threats to justify sweeping domestic powers: 
+
+ Trusted Digital Verification Services (Page 17): Commits Whitehall to expand digital verification services and passkeys to confirm personal attributes online . 
+
+ Pre-Conviction Cyber Risk Orders & Searches (Page 12): Creates preventative orders restricting suspects’ online behaviour —including banning Telegram, Discord, and VPNs—before any conviction, alongside personal search and data-preservation powers. 
+
+ £170 Million AI Monitoring Grid (Pages 16–19): Funds a £60 million agentic Cyber Shield, a £70 million Real-Time Vulnerability Centre, a £40 million National Agentic Security Unit, and automated Active Cyber Defence 2.0, plus a £49 million Online Crime Centre targeting cryptocurrency users (Page 12). 
+
+ Ministerial Powers of Direction (Page 18): Lets the Secretary of State compel urgent action from regulators, data centres, and IT support providers (Page 38). 
+
+ Here is the contradiction buried in GCHQ’s own files: Inside the National Cyber Security Centre’s annual review ( The State of the Cyber Nation , Pages 15, 22, 27 & 29), Britain’s own intelligence agency admits that 88% of cyber incidents stem from four basic hygiene failures (unpatched public-facing apps, phishing, stolen passwords, and exposed remote services)—and explicitly states on Page 27: 
+
+ “ None of the observed uses of AI enabled a novel class of attack, reinforcing the importance of consistently applying established security controls .” 
+
+ Even though GCHQ admits zero autonomous end-to-end AI attacks have occurred and 88% of breaches are basic IT maintenance issues, Whitehall is exploiting AI fearmongering to justify pre-conviction app/VPN bans, real-time monitoring, and Digital ID verification. 
+
+ 
+
+ Certified Gatekeepers and Biometric Tollbooths 
+
+ 
+
+ When UK adults are forced to verify their identity to read independent news on X or watch videos on YouTube, they are routed through corporate gatekeepers on the GOV.UK Digital Verification Services Register —including Yoti, Deloitte, Persona, Onfido, Experian, LexisNexis, TransUnion, iProov, and OneID (with Experian certified for Device Intelligence and Behavioural Biometrics and iProov certified for Dynamic Liveness facial scans). 
+
+ According to civil liberties group Big Brother Watch , over 4 million UK adults lack a valid passport or driving licence—meaning millions of citizens will be locked out of online participation unless they submit to invasive biometric facial scans or corporate data brokers. To see exactly where your personal documents and facial scans end up, Big Brother Watch’s interactive tool , lets you select the social media platforms you use to map out the exact web of third-party verification vendors and data brokers receiving your data: 
+
+ 
+
+ 
+
+ 
+
+ The State-Media Exemption 
+
+ 
+
+ While independent journalists, podcasters, and citizen reporters on X and YouTube face a biometric and GPS wall that will slash reach and advertising revenue, “ recognised news publisher ” BBC News is completely exempt —allowing every UK citizen to browse BBC content freely without handing over a passport, bank login, or face scan: 
+
+ 
+
+ Source: Online Safety Act 2023, Section 56(1)(a) — naming the BBC as a “recognised news publisher,” which exempts its content from regulated user-generated content rules under Section 55(2)(g) 
+
+ 
+
+ Digital ID to Programmable Money and Behavioral Scoring—CBDC (The Next Phase) 
+
+ 
+
+ Once universal digital verification is normalized across speech and cyber law, that same identity infrastructure plugs straight into the financial system through Central Bank Digital Currencies (CBDCs) —programmable, state-backed digital money issued directly by a central bank rather than physical cash. It is a trajectory mapped out in KPMG’s 2019 report World without Money? (co-authored with Steinbeis University): 
+
+ 
+
+ 
+
+ Universal Customer IDs & Phasing Out Cash: Moving toward a cross-sector, app-based Universal Customer ID confirmed by fingerprint and facial recognition (Page 39) alongside the phasing out of physical cash in favor of a single digital currency (Pages 25 and 41)—the exact trajectory mirrored by the Bank of England’s Digital Pound design phase . 
+
+ Behavioral & Social Scoring: KPMG’s study explicitly models a “Social Score” and “ Global Citizen Score ” (Pages 24 and 45) linking continuous transaction and behavioral data to a universal digital ID—operationalizing the “ tailor authentication requirements based on behaviour ” envisioned on Page 16 of the WEF’s 2016 blueprint. 
+
+ On Page 24, under a scenario titled “Banking without banks,” the authors spell out what happens when state power, financial intermediaries, and digital identity fuse together: 
+
+ “[Society] is based on the Social Score: the transparent citizen receives points for ‘good behaviour’, according to which, among others, things like creditworthiness and insurance premiums are determined.” 
+
+ On the same page, they describe how governments outsource enforcement while locking in total online surveillance:
+
+ “[The state] has delegated many former state-owned functions to big tech firms or supranational legislators and committees... In return, the state secures access to personal data to perform its duties... together with the new financial intermediaries, the state monitors the Internet.” 
+
+ Digital ID was never cancelled in January; it was simply rebranded as child protection and outsourced to the regulator. Exploiting an under-16 social media ban as the pretext, the government is constructing a biometric cage for everyone, quietly converting the nation’s broadcast regulator into a domestic surveillance apparatus—and it is coming for your money next. 
+
+ 
+
+ 
+
+ 
+
+ 
+
+ References: 
+
+ UK Legislation & Statutory Frameworks 
+
+ Legislation.gov.uk: Data (Use and Access) Act 2025, Section 45 (Commenced 4 December 2026) 
+
+ Legislation.gov.uk: Online Safety Act 2023, Section 55 (News Publisher Content Exemption) 
+
+ Legislation.gov.uk: Online Safety Act 2023, Section 56 (Recognised News Publisher Definition) 
+
+ DSIT / OfDIA (3 December 2026): Code of practice for public authorities sharing information with digital verification services 
+
+ Office for Digital Identities and Attributes / DSIT: UK digital verification services trust framework (1.0) 
+
+ GOV.UK: UK Digital Verification Services (DVS) Statutory Register (Updated 11 December 2026) 
+
+ Data (Use and Access) Act 2025, Section 45 (Information Gateway): Section 45: Power of public authority to disclose information to registered person 
+
+ UK Digital Verification Services (DVS) Statutory Code of Practice: Code of practice for public authorities sharing information with digital verification services 
+
+ Statutory Register & Data-Sharing Guidance (7 December 2026): Responsibilities: sharing information for digital verification 
+
+ UK Government Policy & Cyber Security Papers 
+
+ Cabinet Office (9 December 2026): National Cyber Action Plan (Command Paper CP 1733 ) — Full PDF 
+
+ Cabinet Office & Security Minister Dan Jarvis MBE MP (9 December 2026): Security Minister launches National Cyber Action Plan 
+
+ National Cyber Security Centre (NCSC / GCHQ): The State of the Cyber Nation 
+
+ Ofcom Guidance & Regulatory Statements 
+
+ Ofcom (29 October 2026): Rapid assessment of highly effective age assurance at 16 
+
+ Ofcom (8 December 2026): Ofcom statement on social media restrictions for under-16s 
+
+ Ofcom (10 December 2026): Guidance for social media services on new duties to raise the age for accounts to 16 
+
+ Ofcom (19 November 2026): Statement: BBC Online Material Code 
+
+ Ofcom (15 July 2026): Use of Age Assurance Report 2026 
+
+ Industry Blueprints, Civil Liberties Reports & Financial Audits 
+
+ World Economic Forum & Deloitte (August 2016): A Blueprint for Digital Identity: The Role of Financial Institutions in Building Digital Identity 
+
+ Big Brother Watch (September 2025): Checkpoint Britain: The dangers of digital ID and why privacy matters 
+
+ Big Brother Watch: Where Your ID Goes 
+
+ KPMG & Steinbeis University (January 2019): World without Money? 
+
+ Media Reports & News Coverage 
+
+ BBC News (13 January 2026): Government drops plans for mandatory digital ID to work in UK 
+
+ BBC News (9 December 2026): More kids on Instagram and TikTok than before Australia’s social media ban, survey shows 
+
+ BBC News (10 December 2026): Ofcom not ‘shying away from fight’ with tech firms on under-16s social media ban 
+
+ Archive ( iq2qq.com ) 
+
+ The $173.7 Billion Slush Fund: Inside the Raw Ledger Linking USAID and Bill Gates (7 December 2026) 
+
+ The Backdoor Digital ID Trap: Westmonster’s “Child Safety” Ban is the Nationalization of the British Family (22 January 2026) 
+
+ The Digital Lockdown: Why Westminster is Placing Your Children Under House Arrest (17 January 2026) 
+
+ Keir Starmer unifies The United Kingdom (against MANDATORY digital ID scheme) (26 September 2025) 
+
+ 
+
+ Rogue State 
+
+ The State-Media Cartel: Foreign Billionaires, Ofcom Advisers, and the £150 BBC Levy 
+
+ 777 
+
+ ·
+
+ 8:57 PM
+
+ 
+
+ Five months ago, Culture Secretary Lisa Nandy explicitly told a parliamentary select committee that the government had ruled out replacing the TV licence with a compulsory household levy—comparing it directly to council tax and warning that a new tax would be "too challenging" during a cost-of-living squeeze. However, this week it was confirmed that min…
+
+ Read full story
 
 ---
 
@@ -6494,7 +6954,6 @@ The Mirror is an independent investigative publication dedicated to auditing the
 
 ## The Clacton Spectacle: How the Establishment Manufactured a Bin to Perform the Show
 - **Date:** 14 August 2026
-- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/the-clacton-spectacle-how-the-establishment.html
 - **Original URL:** https://iq2qq.com/p/the-clacton-spectacle-how-the-establishment
 
@@ -9230,6 +9689,7 @@ On June 4, 2026, Ukrainian President Volodymyr Zelensky published an open letter
 
 ## The Anatomy of State Collapse: A Forensic Chronology of the SNP Era
 - **Date:** 3 June 2026
+- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/199922206.the-anatomy-of-state-collapse-a-forensic.html
 - **Original URL:** https://iq2qq.com/p/the-anatomy-of-state-collapse-a-forensic
 
@@ -9713,7 +10173,9 @@ This forensic chronology maps the parallel tracks of an institutional catastroph
 
  6 December 2026: State-owned Ferguson Marine is effectively blocked for a second time in 2026 from bidding on a Scottish Government-funded contract—this time for Highland Council’s new electric Corran Ferry, supported by CMAL—due to restrictive pre-qualification rules that Ferguson Marine warns no UK shipbuilder can meet, exposing how ministers have structured domestic procurement to lock out Scottish and British industry in favour of foreign shipyards. 
 
- 6 December 2026: The Scottish Sun reveals that official Scottish Government-backed RSHP school resources for S4+ pupils recommend books advising youngsters not to "get all hung up" about rape and incest fantasies while promoting polyamory. MSPs Meghan Gallacher and Senga Beresford —alongside For Women Scotland—condemn the "disgusting" guidance as a "staggering contradiction" to First Minister John Swinney’s vow to tackle violence against women, while the government defends the list by stating it trusts teachers to use their "professional judgement."
+ 6 December 2026: The Scottish Sun reveals that official Scottish Government-backed RSHP school resources for S4+ pupils recommend books advising youngsters not to "get all hung up" about rape and incest fantasies while promoting polyamory. MSPs Meghan Gallacher and Senga Beresford —alongside For Women Scotland—condemn the "disgusting" guidance as a "staggering contradiction" to First Minister John Swinney’s vow to tackle violence against women, while the government defends the list by stating it trusts teachers to use their "professional judgement." 
+
+ 8 December 2026: The Scottish Government’s annual pupil census reveals that the proportion of Scottish schoolchildren classified as having Additional Support Needs (ASN) has reached a record 44.3% (305,299 pupils), crossing the majority threshold in secondary schools at 50.1%—up from just 5.3% across all schools in 2007. Driven primarily by social, emotional, and behavioural difficulties, the surge comes alongside persistent secondary absenteeism climbing to nearly 39%. Despite unions and children’s charities warning of an unsustainable strain on mainstream classrooms and insufficient specialist support, the figures land days after the government’s draft budget proposed real-terms cuts to education.
 
 ---
 
