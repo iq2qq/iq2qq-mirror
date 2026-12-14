@@ -1,6 +1,6 @@
 # The Mirror – Complete Full-Text Archive
 
-Total Posts: 635 | Generated: Sun, 13 Dec 2026 20:06:31 GMT
+Total Posts: 635 | Generated: Mon, 14 Dec 2026 09:00:05 GMT
 
 ---
 
@@ -9749,6 +9749,7 @@ On June 4, 2026, Ukrainian President Volodymyr Zelensky published an open letter
 
 ## The Anatomy of State Collapse: A Forensic Chronology of the SNP Era
 - **Date:** 3 June 2026
+- **Section:** Rogue State
 - **Mirror URL:** https://iq2qq.com/posts/199922206.the-anatomy-of-state-collapse-a-forensic.html
 - **Original URL:** https://iq2qq.com/p/the-anatomy-of-state-collapse-a-forensic
 
@@ -10052,6 +10053,8 @@ This forensic chronology maps the parallel tracks of an institutional catastroph
 
  19 February 2026 : National Records of Scotland (NRS) data confirmed that healthy life expectancy in Scotland has reached the lowest level recorded since the time series began in 2011–2013 . Healthy life expectancy has been in steady decline since the 2014–2016 period; men have lost three years and women have lost four years of healthy life. Scotland currently records the lowest healthy life expectancy at birth for males across the entire United Kingdom. 
 
+ 1 March 2026: The Scottish Government quietly brings into force Commencement Regulations 2024 (SSI 2024/335), enacting Sections 14 and 16 of the Burial and Cremation (Scotland) Act 2016 and abolishing centuries of Scottish tradition by ending the sale of burial lairs in perpetuity. Under the Funeral Industry News guidance, all new plots sold from this date carry only a temporary 25-year lease, forcing families to pay recurring renewal fees every 10 years or have their burial rights extinguished. 
+
  19 April 2026: The Sunday Mail leaks a tranche of previously unseen, unredacted WhatsApp messages sent by high-ranking SNP figures and party staff between late 2018 and early 2019 . The texts explicitly expose senior operatives fishing for "Alex stories," discussing the identities of complainers, and strategising how to coordinate with police to secure a conviction, validating Salmond’s long-standing claim of a top-tier political witch hunt. 
 
  19 April 2026: Former Labour leader Kezia Dugdale (wife of SNP’s Deputy First Minister and Cabinet Secretary for Finance and Local Government Jenny Gilruth) appointed as the incoming chair of the charity and lobby group Stonewall , whose policy explicitly states that its team works to "advance and defend" its agenda by working in partnership with national LGBTQ+ organizations to advocate across the Scottish Parliament and the Scottish Government . Analysis of Scottish Government spending records reveals a pattern of consistent financial support for Stonewall, totaling £473,414 across various identified payments . For the 2025/26 financial year Stonewall Scotland received £106,505 in public funds through the Equality and Human Rights Fund, while records confirm additional expenditures for “Diversity Champions” memberships. 
@@ -10234,7 +10237,9 @@ This forensic chronology maps the parallel tracks of an institutional catastroph
 
  6 December 2026: The Scottish Sun reveals that official Scottish Government-backed RSHP school resources for S4+ pupils recommend books advising youngsters not to "get all hung up" about rape and incest fantasies while promoting polyamory. MSPs Meghan Gallacher and Senga Beresford —alongside For Women Scotland—condemn the "disgusting" guidance as a "staggering contradiction" to First Minister John Swinney’s vow to tackle violence against women, while the government defends the list by stating it trusts teachers to use their "professional judgement." 
 
- 8 December 2026: The Scottish Government’s annual pupil census reveals that the proportion of Scottish schoolchildren classified as having Additional Support Needs (ASN) has reached a record 44.3% (305,299 pupils), crossing the majority threshold in secondary schools at 50.1%—up from just 5.3% across all schools in 2007. Driven primarily by social, emotional, and behavioural difficulties, the surge comes alongside persistent secondary absenteeism climbing to nearly 39%. Despite unions and children’s charities warning of an unsustainable strain on mainstream classrooms and insufficient specialist support, the figures land days after the government’s draft budget proposed real-terms cuts to education.
+ 8 December 2026: The Scottish Government’s annual pupil census reveals that the proportion of Scottish schoolchildren classified as having Additional Support Needs (ASN) has reached a record 44.3% (305,299 pupils), crossing the majority threshold in secondary schools at 50.1%—up from just 5.3% across all schools in 2007. Driven primarily by social, emotional, and behavioural difficulties, the surge comes alongside persistent secondary absenteeism climbing to nearly 39%. Despite unions and children’s charities warning of an unsustainable strain on mainstream classrooms and insufficient specialist support, the figures land days after the government’s draft budget proposed real-terms cuts to education. 
+
+ 12 December 2026: The Scottish Daily Express highlights the impact of the new 25-year burial lair lease—which replaced permanent grave ownership with rolling 10-year renewals—through the case of 78-year-old widower Hugh Allan, who paid £1,200 for a lair in North Lanarkshire only to learn his descendants will face recurring extension fees starting in 2051. Cross-party MSPs Fulton MacGregor and Meghan Gallacher raise concerns over the lack of public awareness and financial burden on grieving families, as local authorities such as Perth & Kinross Council implement the 25-year limit under PKC Burial Rules , charging £1,090 upfront for a lair and £1,132 for interment.
 
 ---
 
