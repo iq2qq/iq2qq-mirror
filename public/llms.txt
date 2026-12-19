@@ -1,6 +1,6 @@
 # The Mirror – Complete Static Archive
 
-> Complete static archive of https://iq2qq.com (637 published posts across 7 sections). Full corpus available at https://iq2qq.com/llms-full.txt
+> Complete static archive of https://iq2qq.com (638 published posts across 7 sections). Full corpus available at https://iq2qq.com/llms-full.txt
 
 ## Core Pages
 - [Archive Home](https://iq2qq.com/): Full searchable archive index
@@ -64,7 +64,8 @@
 - [Luke 17](https://iq2qq.com/posts/185958710.luke-17.html) (6 March 2025): https://www.gotquestions.org/kingdom-of-God-within-you.html
 - [Atma: Beyond the Speed of Mind - Reincarnated: Who Feels It Knows It:](https://iq2qq.com/posts/185958709.atma-beyond-the-speed-of-mind-reincarnated-who-feels-it-knows-it.html) (6 March 2025): Used under fair use for transformative purpose
 
-## Important Issues & Events (14)
+## Important Issues & Events (15)
+- [From Event 201 to Exercise 001 (and the January-Autumn 2027 Polycrisis)](https://iq2qq.com/posts/229948874.from-event-201-to-exercise-001-and.html) (19 December 2026): On 17 December 2026, a slick 90-second trailer hit social media under the banner of a newly minted organization calling itself the AI Global Initiative (AIGI) . Its opening narration does not just describe a policy exerc...
 - [Why the State Refuses to Use the Cloud Architecture it Imposes on Everyone Else](https://iq2qq.com/posts/225488812.why-the-state-refuses-to-use-the.html) (24 November 2026): When Microsoft’s cloud backbone collapsed on 12 November 2026, hospital wards reverted to paper charts, municipal jails could not process prisoner releases, police departments could not log crime reports, and Whitehall d...
 - [How Private Equity Turned Cloud Fragility into Public Prescription](https://iq2qq.com/posts/225488537.how-private-equity-turned-cloud-fragility.html) (22 November 2026): In the days after Microsoft’s cloud backbone collapsed on 12 November 2026—and as cascading federal breaches hit the FBI’s National Crime Information Center and the U.S. Department of Agriculture on 19–20 November—a fami...
 - [How Hyperscale Blackouts and the Unit 8200 Network Penetrated Cyber Policy](https://iq2qq.com/posts/225505656.how-hyperscale-blackouts-and-the-unit-8200-network.html) (20 November 2026): On 12 November 2026, Microsoft’s global cloud infrastructure began to fail. Within eight days, cascading disruptions across cloud servers, air traffic control, banking rails, and European cold-chain logistics had exposed...
