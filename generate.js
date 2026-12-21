@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const SUBSTACK_BASE = 'https://iq2qq.com';
-const MIRROR_PUBLIC_URL = 'https://iq2qq.com';
+const MIRROR_PUBLIC_URL = 'https://archive.iq2qq.com';
 const USER_AGENT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://google.com)';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
