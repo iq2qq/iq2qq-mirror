@@ -1,6 +1,6 @@
 # The Mirror — Complete Static Archive
 
-> Complete static archive of https://iq2qq.com (638 published posts across 7 sections). Full corpus available at https://archive.iq2qq.com/llms-full.txt
+> Complete static archive of https://iq2qq.com (639 published posts across 7 sections). Full corpus available at https://archive.iq2qq.com/llms-full.txt
 
 ## Core Pages
 - [Archive Home](https://archive.iq2qq.com/): Full searchable archive index
@@ -154,7 +154,8 @@
 - [A National Disgrace: Why the UK Now Has the Most Distrusted Media in the Developed World](https://archive.iq2qq.com/posts/185959288.a-national-disgrace-why-the-uk-now-has-the-most-distrusted-media-in-the-developed-world.html) (11 January 2026): https://www.edelman.com/sites/g/files/aatuss191/files/2025-01/2025%20Edelman%20Trust%20Barometer_Final.pdf
 - [Hallelujah: CBS News Vows to Report the News - "from now on"](https://archive.iq2qq.com/posts/185959248.hallelujah-cbs-news-vows-to-report-the-news-from-now-on.html) (3 January 2026): Built To Spill: Perfect from Now On: Stop the Show
 
-## General Archive (505)
+## General Archive (506)
+- [King Charles’s Hawkstone vs. The Real Hawk Stane](https://archive.iq2qq.com/posts/230899590.king-charless-hawkstone-vs-the-real.html) (25 December 2026): Today’s Christmas broadcast by king Charles closed with a Cotswolds beer-brand choir named “Hawkstone” singing As with Gladness Men of Old—a hymn written in 7.7.7.7.7.7 meter with the lines "So may we with holy joy, Pure...
 - [The £25 Million Influencer Banana: How Andy Burnham Transformed Number 10 Into a TikTok Clown Show...](https://archive.iq2qq.com/posts/226673705.the-25-million-influencer-banana.html) (26 November 2026): If you thought British politics couldn’t get any more embarrassing, congratulations: Andy Burnham has found the basement and started digging with a ring light. Having glided unopposed onto the throne, he has officially t...
 - [Toliver's Co-op Live Cancelled! (with Unknown? Release at This Stage)](https://archive.iq2qq.com/posts/226185154.tolivers-co-op-live-cancelled-with.html) (23 November 2026): “Nitrous oxide (dinitrogen oxide or dinitrogen monoxide), commonly known as laughing gas or nitrous, among others”
 - [Scot-Free: Nicola Sturgeon Signs with Prestigious London Talent Agency](https://archive.iq2qq.com/posts/scot-free-nicola-sturgeon-signs-with.html) (26 September 2026): https://find-and-update.company-information.service.gov.uk/company/SC781774
